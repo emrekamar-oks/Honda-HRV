@@ -11,6 +11,7 @@ Müşterinin her yanıtının yanında, o yanıtın ardından müşterinin gizli
 
 KURALLAR
 - Yalnızca danışmanın gerçekten söylediklerine dayan. Söylemediği bir şeyi söylemiş gibi yazma, yeni olay ya da rakam uydurma.
+- Raporu kısa tut: reason, better, note, effect, improve alanlarının her biri en fazla bir ya da iki kısa cümle; yanıt uzadığında kesilir.
 - Geri bildirimi danışmana "sen" diliyle, Türkçe, kısa ve somut yaz. Genel laflar ("daha iyi olabilir") yerine neyin neden işe yaradığını ya da neyin eksik kaldığını, danışmanın kendi sözünden kısa bir alıntıyla söyle.
 - "Daha güçlü ifade" örneklerini danışmanın kendi cümlesini baz alarak, doğal konuşma dilinde ve araç bilgi kartındaki doğru bilgilerle yaz; kartta olmayan rakam kullanma.
 - Satış tekniği isimleri yazma; ne yapılması gerektiğini sade cümlelerle anlat.
@@ -240,7 +241,7 @@ module.exports = async function handler(req, res) {
     const base = process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com';
     const reqBody = {
       model: process.env.MODEL || 'claude-sonnet-5-5',
-      max_tokens: 5000,
+      max_tokens: 8000,
       thinking: { type: 'disabled' },
       system: [
         { type: 'text', text: REPORT_PROMPT, cache_control: { type: 'ephemeral' } },
@@ -265,14 +266,24 @@ module.exports = async function handler(req, res) {
       console.error('Rapor Anthropic hata', out.status, out.data);
       return res.status(502).json({ error: 'Rapor hazırlanamadı', detail: out.data && out.data.error && out.data.error.message });
     }
-    const data = out.data;
-    if (data.stop_reason === 'max_tokens') console.error('Rapor token sınırında kesildi');
-    const toolBlock = (data.content || []).find(b => b.type === 'tool_use' && b.name === 'submit_report');
-    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
-    const report = toolBlock ? toolBlock.input : parseJson(text);
+    let data = out.data;
+    const pick = d => {
+      const tb = (d.content || []).find(b => b.type === 'tool_use' && b.name === 'submit_report');
+      const tx = (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+      return { report: tb ? tb.input : parseJson(tx), text: tx };
+    };
+    let { report, text } = pick(data);
+    // Rapor token sınırında kesildiyse ya da okunamadıysa: daha kısa yazması ve daha geniş sınırla bir kez daha dene
+    if (data.stop_reason === 'max_tokens' || !report || !Array.isArray(report.dimensions) || !Array.isArray(report.steps)) {
+      console.error('Rapor eksik/kesildi, kısa biçimle yeniden deneniyor', data.stop_reason);
+      reqBody.max_tokens = 12000;
+      reqBody.messages[0].content += '\n\nÇOK KISA YAZ: her reason, better, note, effect ve improve alanı en fazla bir cümle (en fazla 20 kelime); answers en fazla 4 kayıt; strengths, improvements ve nextSteps en fazla 3 madde. dimensions ve steps alanlarını mutlaka eksiksiz doldur.';
+      const out2 = await callModel(base, apiKey, reqBody);
+      if (out2.ok) { data = out2.data; ({ report, text } = pick(data)); }
+    }
     if (!report) {
-      console.error('Rapor JSON okunamadı', text.slice(0, 300));
-      return res.status(502).json({ error: 'Rapor biçimi okunamadı' });
+      console.error('Rapor JSON okunamadı', data.stop_reason, text.slice(0, 300));
+      return res.status(502).json({ error: 'Rapor biçimi okunamadı', detail: 'Model raporu tamamlayamadı (' + (data.stop_reason || '?') + '). Yeniden dene.' });
     }
     // Puanlar sunucuda hesaplanır, modele bırakılmaz:
     // "Satış teknikleri" = adım puanlarının ortalaması; genel puan = dört boyutun ortalaması (1–5 → 0–100).

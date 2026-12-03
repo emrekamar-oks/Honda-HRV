@@ -1,3 +1,7 @@
 {
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "functions": {
+    "api/report.js": { "maxDuration": 120 },
+    "api/chat.js": { "maxDuration": 60 }
+  }
 }
