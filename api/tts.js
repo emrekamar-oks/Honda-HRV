@@ -9,6 +9,7 @@
 // Ortam değişkenleri:
 //   TTS_PROVIDER   elevenlabs | google   (boşsa uygulama tarayıcı sesini kullanır)
 //   TTS_VOICE      ElevenLabs voice_id ya da Google ses adı (örn. tr-TR-Chirp3-HD-…)
+//   TTS_VOICE_F / TTS_VOICE_M   kadın ve erkek müşteri için ayrı ses (boşsa TTS_VOICE kullanılır)
 //   TTS_MODEL      ElevenLabs model_id (varsayılan eleven_multilingual_v2)
 //   TTS_LEXICON    auto | 1 | 0  (auto: Google'da açık, ElevenLabs'te kapalı)
 //   ELEVENLABS_API_KEY, GOOGLE_TTS_API_KEY
@@ -151,7 +152,9 @@ module.exports = async function handler(req, res) {
 
     if (body.action === 'preview') return sendJson(res, 200, { text, lexicon: lex });
 
-    const voice = String(body.voice || process.env.TTS_VOICE || '');
+    // Müşteri cinsiyetine göre ses: TTS_VOICE_F (kadın) ve TTS_VOICE_M (erkek); tanımlı değilse TTS_VOICE.
+    const byGender = body.gender === 'm' ? process.env.TTS_VOICE_M : body.gender === 'f' ? process.env.TTS_VOICE_F : '';
+    const voice = String(body.voice || byGender || process.env.TTS_VOICE || '');
     const model = String(body.model || process.env.TTS_MODEL || '');
     const prev = typeof body.prev === 'string' ? (lex ? applyLexicon(body.prev) : body.prev) : '';
     const next = typeof body.next === 'string' ? (lex ? applyLexicon(body.next) : body.next) : '';

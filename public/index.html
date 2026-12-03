@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mülakat Provası</title>
+<title>SimulAI · Honda Satış Provası</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#081828; --card:#0E2238; --navy:#081828; --text:#F8F8F8; --muted:#B8B8B8;
-    --line:#24406A; --accent:#1878A8; --accent-soft:#12324F; --danger:#FC8400; --neon:#3CA8CC; --orange:#FC8400;
+    --bg:#12161C; --card:#1B222B; --navy:#12161C; --text:#F5F6F7; --muted:#AEB6C0;
+    --line:#2D3744; --accent:#CC0000; --accent-soft:#2A1618; --danger:#FF7A59; --neon:#8FA1B5; --orange:#E5484D;
     --ok:#3CC28A; --bad:#E5484D;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  body{background:linear-gradient(rgba(8,24,40,.55),rgba(8,24,40,.8)),url('images/genciz.png') center top / min(640px,100%) auto no-repeat,var(--bg);color:var(--text);font-family:'DM Sans',Arial,sans-serif;display:flex;flex-direction:column;min-height:100%}
-  header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--orange)}
-  header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px;color:var(--neon)}
-  header .sub{font-size:13px;color:#B9C7D8}
+  body{background:linear-gradient(rgba(14,18,24,.55),rgba(14,18,24,.78)),url(images/bayi.jpg),url(images/bayi.svg),var(--bg);background-size:cover;background-position:center;background-attachment:fixed;color:var(--text);font-family:'DM Sans',Arial,sans-serif;display:flex;flex-direction:column;min-height:100%}
+  header{background:rgba(18,22,28,.92);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--orange)}
+  header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px;color:#fff}
+  header .sub{font-size:13px;color:var(--muted)}
   header .spacer{flex:1}
   .chip{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
   .chip[aria-pressed="false"]{opacity:.55}
@@ -26,7 +26,10 @@
   .wrap{width:100%;max-width:1200px;display:flex;flex-direction:column;padding:0 16px}
 
   /* Start screen */
-  #start{margin:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px;max-width:560px;width:100%}
+  #start{margin:auto;background:rgba(27,34,43,.94);backdrop-filter:blur(3px);border:1px solid var(--line);border-radius:18px;padding:32px;max-width:560px;width:100%}
+  .brand{display:flex;align-items:center;gap:12px;margin:0 0 18px}
+  .brand img{height:44px;width:auto;display:block}
+  .brand span{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
   #start h2{font-size:28px;margin:0 0 8px;color:var(--orange)}
   #start p{color:var(--muted);line-height:1.5;margin:0 0 14px}
   #start ul{margin:0 0 20px;padding-left:20px;color:var(--text);line-height:1.6}
@@ -38,11 +41,25 @@
   .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500;font-size:15px;padding:10px 16px}
   .err{color:var(--danger);font-size:14px;min-height:20px;margin-top:8px}
 
+  /* Persona seçimi */
+  .personas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 16px}
+  .pcard{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--text);font:inherit;display:flex;flex-direction:column;gap:6px}
+  .pcard[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .pcard b{font-size:16px}
+  .pcard span{font-size:13px;color:var(--muted);line-height:1.45}
+  .goal{font-size:14px;color:var(--text);background:var(--accent-soft);border-left:3px solid var(--accent);padding:10px 12px;border-radius:8px;margin:0 0 16px;line-height:1.5}
+  .outcome{border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.5;border:1px solid var(--line);background:var(--bg)}
+  .outcome.kabul{border-color:var(--ok)} .outcome.dusunecegim{border-color:#E8B04A} .outcome.ret{border-color:var(--bad)}
+  .traj{display:flex;align-items:flex-end;gap:5px;height:48px;margin:10px 0 4px}
+  .traj i{flex:1;max-width:28px;border-radius:4px 4px 0 0;background:var(--neon);display:block;min-height:6px}
+  .traj i.l3{background:var(--ok)}
+  @media (max-width:600px){ .personas{grid-template-columns:1fr} }
+
   /* Chat */
   #chat{display:none;flex:1;flex-direction:row;gap:20px;min-height:0;padding-top:14px}
-  .deniz{width:360px;flex:none;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 30%,#163A5C 0%,#0E2238 70%);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:16px}
+  .deniz{width:360px;flex:none;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 30%,#2A3442 0%,#1B222B 70%);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:16px}
   #avatar{flex:1;min-height:0;width:100%;padding-top:10px}
-  .deniz .tag{padding:12px 18px 16px;border-top:1px solid var(--line);background:rgba(8,24,40,.6)}
+  .deniz .tag{padding:12px 18px 16px;border-top:1px solid var(--line);background:rgba(18,22,28,.6)}
   .deniz b{font-size:18px}
   .deniz .state{font-size:13px;color:var(--muted)}
   .chatMain{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
@@ -51,14 +68,14 @@
   .msg.ai{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px;box-shadow:inset 3px 0 0 var(--neon)}
   .msg.me{background:var(--accent);color:#fff;align-self:flex-end;border-top-right-radius:4px}
   .who{font-size:12px;color:var(--muted);margin-bottom:3px}
-  .msg.me .who{color:#DCE7FC}
+  .msg.me .who{color:#F3D5D5}
   .typing{color:var(--muted);font-style:italic}
   .bar{border-top:1px solid var(--line);padding:14px 0 18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
   .row{display:flex;gap:10px;align-items:center}
   #mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:#fff;cursor:pointer;flex:none;display:grid;place-items:center}
   #mic.on{background:var(--danger);animation:pulse 1.2s infinite}
   #mic:disabled{opacity:.45;cursor:default}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(252,132,0,.5)}70%{box-shadow:0 0 0 14px rgba(252,132,0,0)}100%{box-shadow:0 0 0 0 rgba(252,132,0,0)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,122,89,.5)}70%{box-shadow:0 0 0 14px rgba(255,122,89,0)}100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}}
   #text{flex:1;min-height:52px;max-height:140px;resize:none;padding:14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:var(--text)}
   .hint{font-size:13px;color:var(--muted)}
   .done{background:var(--accent-soft);border:1px solid var(--neon);color:var(--text);border-radius:12px;padding:12px 16px;font-size:15px;text-align:center}
@@ -78,8 +95,8 @@
   .talk{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:var(--line)}
   .talk .me{background:var(--orange)} .talk .ai{background:var(--neon)}
   .legend{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-  .lvl{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#081828;margin-left:6px}
-  .lvl.g{background:var(--ok)} .lvl.d{background:var(--neon)} .lvl.r{background:var(--orange)} .lvl.n{background:var(--line);color:var(--text)}
+  .lvl{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#12161C;margin-left:6px}
+  .lvl.g{background:var(--ok)} .lvl.d{background:#E8B04A} .lvl.r{background:var(--orange);color:#fff} .lvl.n{background:var(--line);color:var(--text)}
   .comp{border-bottom:1px solid var(--line);padding:10px 0}
   .comp:last-child{border-bottom:0}
   .comp b{font-size:15px}
@@ -87,7 +104,7 @@
   summary{cursor:pointer;font-weight:700;line-height:1.4;color:var(--text)}
   .fb{margin-top:8px;line-height:1.5;font-size:15px}
   .fb .lab{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:8px}
-  .stronger{border-left:3px solid var(--orange);padding:6px 10px;font-style:italic;background:rgba(252,132,0,.08);border-radius:6px;margin-top:4px}
+  .stronger{border-left:3px solid var(--orange);padding:6px 10px;font-style:italic;background:rgba(229,72,77,.1);border-radius:6px;margin-top:4px}
   ul.clean{margin:6px 0 0;padding-left:20px;line-height:1.6}
   /* Raporu PDF olarak kaydetme (yazdırma görünümü) */
   @media print{
@@ -96,11 +113,48 @@
     body{ background-image:none !important; }
     main, .wrap, #chat, .chatMain, #log{ display:block !important; overflow:visible !important; height:auto !important; max-width:none; padding:0; }
     .msg, .panel, details, .stat, .done{ background:#fff !important; color:#000 !important; border-color:#bbb !important; box-shadow:none !important; break-inside:avoid; }
-    .msg.me{ background:#eef4fa !important; }
+    .msg.me{ background:#f1f1f1 !important; }
     .who, .muted, .stat .note, .stat .lbl, .fb .lab{ color:#444 !important; }
     summary, .panel h3, .stat .val, .comp b{ color:#000 !important; }
-    .stronger{ background:#fff4e8 !important; }
+    .stronger{ background:#fdecec !important; }
   }
+
+  /* 5 adım şeridi */
+  details.steps5{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 4px;background:var(--card);font-size:14px}
+  details.steps5 summary{font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  details.steps5 summary i{font-style:normal;color:var(--muted);font-weight:500}
+  details.steps5 ol{margin:8px 0 2px;padding-left:20px;line-height:1.55;color:var(--muted)}
+  details.steps5 ol b{color:var(--text)}
+  .sysnote{align-self:center;font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:999px;padding:6px 14px}
+  .sysnote button{background:none;border:0;color:var(--text);text-decoration:underline;font:inherit;cursor:pointer;padding:0 0 0 6px}
+  /* Sanal broşür */
+  #brochure{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+  #brochure.open{display:flex}
+  .bro{background:#fff;color:#1a1d22;border-radius:14px;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .bro header{background:#CC0000;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border:0}
+  .bro header b{font-size:18px;letter-spacing:.2px}
+  .bro header small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+  .bro header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;font-size:20px;line-height:1;width:36px;height:36px;cursor:pointer}
+  .bro .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:#f3f4f6;border-bottom:1px solid #e1e4e8;flex:none}
+  .bro .tabs button{white-space:nowrap;border:1px solid #cfd4da;background:#fff;color:#1a1d22;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+  .bro .tabs button[aria-selected="true"]{background:#1a1d22;color:#fff;border-color:#1a1d22}
+  .bro .page{padding:18px 20px;overflow-y:auto;flex:1;min-height:0}
+  .bro .page h2{margin:0 0 6px;font-size:22px;color:#1a1d22}
+  .bro .page .lead{margin:0 0 14px;color:#4a5260;line-height:1.5;font-size:15px}
+  .bro table{width:100%;border-collapse:collapse;font-size:15px}
+  .bro td,.bro th{padding:9px 8px;border-bottom:1px solid #e6e8eb;text-align:left;vertical-align:top}
+  .bro td:first-child{color:#4a5260;width:52%}
+  .bro td:last-child{font-weight:600}
+  .bro th{font-size:13px;color:#4a5260;text-transform:uppercase;letter-spacing:.4px}
+  .bro .mx td:not(:first-child),.bro .mx th:not(:first-child){text-align:center;width:16%}
+  .bro .yes{color:#0a8a3a;font-weight:700} .bro .no{color:#b8bec7}
+  .bro .foot{padding:12px 16px;border-top:1px solid #e1e4e8;display:flex;gap:10px;justify-content:space-between;align-items:center;background:#fafafa;flex:none}
+  .bro .foot > div{display:flex;gap:8px;flex:none}
+  .bro .foot span{font-size:12px;color:#6a7280;line-height:1.35}
+  .bro .foot .btn{font-size:15px;padding:11px 16px;white-space:nowrap}
+  .bro .foot .btn:disabled{opacity:.45;cursor:default}
+  .bro .foot .btn.ghost{color:#1a1d22;border-color:#cfd4da}
+  @media (max-width:600px){ .bro .foot{flex-direction:column;align-items:stretch} .bro .foot > div{display:flex;gap:8px} .bro .foot .btn{flex:1} }
   @media (max-width:860px){
     #chat{flex-direction:column;gap:0;padding-top:8px}
     .deniz{width:auto;flex-direction:row;align-items:flex-end;margin-bottom:0;border-radius:16px}
@@ -113,60 +167,69 @@
 <body>
 <header>
   <div>
-    <h1>Mülakat Provası</h1>
-    <div class="sub">İK uzmanı Deniz ile 5 dakikalık deneme mülakatı</div>
+    <h1>SimulAI · Honda Satış Provası</h1>
+    <div class="sub">Müşteriyi ikna et: HR-V e:HEV satış görüşmesi</div>
   </div>
   <div class="spacer"></div>
-  <button class="chip" id="soundBtn" aria-pressed="true" title="Deniz'in sesini aç/kapat">🔊 Ses</button>
+  <button class="chip" id="soundBtn" aria-pressed="true" title="Müşterinin sesini aç/kapat">🔊 Ses</button>
   <div id="timer">00:00</div>
 </header>
 
 <main><div class="wrap">
 
   <section id="start">
-    <h2>Hazır mısın?</h2>
-    <p>Deniz sana gerçek bir mülakattaki gibi sorular soracak. Not yok, puan yok; sonunda sana kısa bir geri bildirim verecek.</p>
+    <div class="brand"><img src="images/honda-logo.png" alt="Honda" onerror="this.remove()"><span>Araç satış simülasyonu</span></div>
+    <h2>Müşteri showroom'da</h2>
+    <p>Sen Honda satış danışmanısın. Yapay zekâ bir müşteriyi oynuyor; onu HR-V e:HEV için ikna etmeye çalış. Görüşme sonunda adım adım geri bildirim alırsın.</p>
     <ul>
-      <li>Mikrofon düğmesine bas, cevabını söyle, bitince tekrar bas.</li>
-      <li>İstersen yazarak da cevap verebilirsin.</li>
-      <li>Sessiz bir köşe ve Chrome tarayıcı en iyi sonucu verir.</li>
+      <li>Mikrofon düğmesine bas, konuş, bitince tekrar bas. İstersen yazarak da cevap verebilirsin.</li>
+      <li>Müşteri ihtiyacını kendiliğinden söylemez; doğru soruları sor.</li>
+      <li>Sessiz bir köşe ve kulaklık en iyi sonucu verir.</li>
     </ul>
-    <div>
-      <label for="scenario">Senaryo</label>
-      <select id="scenario">
-        <option value="genel">Genel İK mülakatı (öğrenci / stajyer)</option>
-        <option value="mumessil">İlaç mümessili (saha satış)</option>
-        <option value="pazarlama">Pazarlama uzmanı</option>
-      </select>
-    </div>
+    <label>Senaryo</label>
+    <select id="scenario" disabled><option>Araç satış simülasyonu · Honda HR-V e:HEV</option></select>
+    <label>Müşteri profili</label>
+    <div class="personas" id="personas"></div>
+    <div class="goal" id="goal"></div>
     <div id="codeBox">
       <label for="code">Erişim kodu</label>
       <input id="code" type="password" autocomplete="off">
     </div>
     <div class="err" id="startErr"></div>
-    <button class="btn" id="startBtn">Mülakata başla</button>
+    <button class="btn" id="startBtn">Görüşmeye başla</button>
   </section>
 
   <section id="chat">
     <aside class="deniz">
       <div id="avatar"></div>
-      <div class="tag"><b>Deniz</b><div class="state" id="denizState">İK uzmanı</div></div>
+      <div class="tag"><b id="pName">Müşteri</b><div class="state" id="denizState">Müşteri</div></div>
     </aside>
     <div class="chatMain">
+    <details class="steps5">
+      <summary><span>Satış adımları:</span><i>1 Karşılama</i><i>2 İhtiyaç</i><i>3 Sunum</i><i>4 İtiraz</i><i>5 Kapanış + deneme sürüşü</i></summary>
+      <ol>
+        <li><b>Karşılama:</b> sıcak karşıla, adıyla hitap et, rahatlat.</li>
+        <li><b>İhtiyaç analizi:</b> kaç kişisiniz, nasıl bir araç lazım, yılda kaç km, uzun yola ne sıklıkla çıkıyorsunuz, çok eşya taşır mısınız, bütçe, neye önem veriyorsunuz?</li>
+        <li><b>Ürün sunumu:</b> özelliği ihtiyaca bağla; sanal broşürü açıp müşteriye göster.</li>
+        <li><b>İtiraz karşılama:</b> dinle, anladığını göster, doğru ve somut cevap ver.</li>
+        <li><b>Kapanış:</b> özetle ve müşteriyi deneme sürüşüne ikna et (gün ve saat öner).</li>
+      </ol>
+    </details>
     <div id="log" aria-live="polite"></div>
     <div class="bar">
       <div class="row">
         <button id="mic" title="Konuşmak için bas" aria-label="Mikrofon">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
         </button>
-        <textarea id="text" placeholder="Cevabını yaz ya da mikrofona bas…"></textarea>
+        <textarea id="text" placeholder="Müşteriye söyleyeceğini yaz ya da mikrofona bas…"></textarea>
         <button class="btn" id="sendBtn">Gönder</button>
       </div>
       <div class="row" style="justify-content:space-between">
         <span class="hint" id="hint">Mikrofona bas, konuş, bitince tekrar bas.</span>
         <span>
-          <button class="btn ghost" id="finishBtn">Bitir ve geri bildirim al</button>
-          <button class="btn ghost" id="restartBtn" style="display:none">Yeni mülakat</button>
+          <button class="btn ghost" id="broBtn" title="Sanal HR-V broşürünü aç">📖 HR-V Broşürü</button>
+          <button class="btn ghost" id="finishBtn">Görüşmeyi bitir ve geri bildirim al</button>
+          <button class="btn ghost" id="restartBtn" style="display:none">Yeni görüşme</button>
         </span>
       </div>
     </div>
@@ -175,6 +238,17 @@
 
 </div></main>
 
+<div id="brochure" role="dialog" aria-modal="true" aria-label="HR-V broşürü">
+  <div class="bro">
+    <header><div><b>Honda HR-V e:HEV</b><small>Sanal broşür · demo içeriği</small></div><button id="broClose" aria-label="Kapat">×</button></header>
+    <div class="tabs" id="broTabs" role="tablist"></div>
+    <div class="page" id="broPage"></div>
+    <div class="foot">
+      <span>Broşürü kendin okuyabilir ya da bu sayfayı müşteriye gösterebilirsin; gösterince müşteri sayfadan bir soru sorar.</span>
+      <div><button class="btn ghost" id="broDone">Kapat</button><button class="btn" id="broShow">Müşteriye göster</button></div>
+    </div>
+  </div>
+</div>
 <script src="avatar.js"></script>
 <script>
 (() => {
@@ -184,15 +258,34 @@
     set(k,v){ try { localStorage.setItem(k,v); } catch {} }
   };
 
-  // Senaryo → havuz (lib/pool.js ile aynı tutulur; Liderlik pilot dışıdır).
-  const SCENARIO_POOLS = {
-    genel: ['teamwork', 'initiative', 'adaptability', 'conflict', 'problemsolving', 'pressure'],
-    mumessil: ['conflict', 'pressure', 'adaptability', 'teamwork'],
-    pazarlama: ['problemsolving', 'initiative', 'teamwork', 'adaptability']
+  // Müşteri profilleri (lib/pool.js ile aynı kimlikler; burada yalnızca ekranda görünen kısım).
+  const PERSONAS = {
+    sadik: { name: 'Sevim Hanım', gender: 'f', variant: 'f', title: 'Sevim Hanım · Toyota\u2019ya gönül vermiş',
+      desc: '52 yaşında, 14 yıllık Corolla sahibi. Honda\u2019ya bakıyor ama gönlü Toyota\u2019da; güveni ve servisle bağı duygusal.',
+      goal: 'Hedef: Toyota bağını küçümsemeden güveni, servis desteğini ve bayinin taahhüdünü kur; Honda e:HEV\u2019in şehir içi avantajını doğru anlat.' },
+    ev: { name: 'Kerem Bey', gender: 'm', variant: 'm', title: 'Kerem Bey · Tam elektrik istiyor',
+      desc: '38 yaşında yazılım mühendisi. Teknik, çok soru soran biri; tam elektrikli istiyor, hibriti bilmiyor.',
+      goal: 'Hedef: Önce ihtiyacını ve kullanımını öğren; hibriti doğru ve teknik doğrulukla, elektrikli beklentisine bağlayarak anlat.' }
   };
+  let personaId = 'sadik';
+  const persona = () => PERSONAS[personaId];
+  function renderPersonas(){
+    const box = $('personas'); box.innerHTML = '';
+    Object.keys(PERSONAS).forEach(id => {
+      const p = PERSONAS[id];
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pcard';
+      b.setAttribute('aria-pressed', id === personaId);
+      const t = document.createElement('b'); t.textContent = p.title;
+      const d = document.createElement('span'); d.textContent = p.desc;
+      b.append(t, d);
+      b.onclick = () => { personaId = id; renderPersonas(); };
+      box.appendChild(b);
+    });
+    $('goal').textContent = persona().goal;
+  }
 
   let messages = [];       // {role, content}
-  let busy = false, finished = false;
+  let busy = false, finished = false, lastSonuc = '';
   let soundOn = true, startedAt = 0, timerId = null;
   let accessCode = store.get('mp_code') || '';
   if (accessCode) $('code').value = accessCode;
@@ -211,8 +304,9 @@
   // ---------- Ses: konuşma (TTS) ----------
   // Sunucuda TTS_PROVIDER tanımlıysa Deniz'in sesi bulutta üretilir (her cihazda aynı ses).
   // Tanımlı değilse ya da bulut sesi başarısız olursa tarayıcının Türkçe sesine düşer.
-  const avatar = window.DenizAvatar ? DenizAvatar.mount($('avatar'), { fit: 'cover', base: 'hafif_gulumseme' }) : null;
+  let avatar = null;   // persona seçilip görüşme başlayınca kurulur
   const setState = t => { $('denizState').textContent = t; };
+  const IDLE = 'Müşteri';
   let cloudVoice = '';       // '', 'elevenlabs' ya da 'google'
   let audioEl = null;        // bulut sesini çalan tek <audio> (mobilde ilk tıklamada açılır)
   let speakGen = 0;          // her yeni konuşma/iptal bir artırır; eski parçalar çalmaz
@@ -232,7 +326,7 @@
     if (speechT0) { M.aiMs += now() - speechT0; speechT0 = 0; }
     ttsActive = false; aiReadyAt = now();
     if (avatar) avatar.stop();
-    setState('İK uzmanı');
+    setState(IDLE);
   }
   function stopSpeaking(){
     const wasActive = ttsActive || speechT0;
@@ -287,7 +381,7 @@
     const res = await fetch('/api/tts', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-access-code': accessCode },
-      body: JSON.stringify({ text, prev: prev || '' })
+      body: JSON.stringify({ text, prev: prev || '', gender: persona().gender })
     });
     if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || ('TTS ' + res.status)); }
     const blob = await res.blob();
@@ -327,7 +421,7 @@
     function flushFallback(){
       const t = fallback.splice(0).join(' ').trim();
       if (avatar) avatar.stop();
-      setState('İK uzmanı');
+      setState(IDLE);
       if (t) speakBrowser(t, gen); else speechEnded();
     }
     async function run(){
@@ -616,7 +710,7 @@
     const div = document.createElement('div');
     div.className = 'msg ' + (role === 'assistant' ? 'ai' : 'me');
     const who = document.createElement('div');
-    who.className = 'who'; who.textContent = role === 'assistant' ? 'Deniz' : 'Sen';
+    who.className = 'who'; who.textContent = role === 'assistant' ? persona().name : 'Sen (danışman)';
     const body = document.createElement('div'); body.textContent = text;
     div.append(who, body);
     $('log').appendChild(div);
@@ -628,6 +722,7 @@
     $('sendBtn').disabled = b || finished;
     $('mic').disabled = b || finished || !(SR || cloudStt);
     $('finishBtn').disabled = b || finished;
+    $('broBtn').disabled = finished || !messages.some(m => m.role === 'assistant');
   }
 
   // Sohbet isteği: sunucu akış destekliyorsa NDJSON satırları gelir ({type:'expression'|'delta'|'done'|'error'}).
@@ -656,22 +751,22 @@
       }
       if (buf.trim()) { try { const ev = JSON.parse(buf.trim()); if (ev.type === 'done') done = ev; } catch {} }
       if (!done || !done.text) throw new Error('Yanıt yarım kaldı');
-      return { text: done.text.trim(), expression: done.expression || 'notr', tagged: done.tagged || done.text, timing: done.timing, streamed: true, closing: !!done.closing };
+      return { text: done.text.trim(), expression: done.expression || 'notr', tagged: done.tagged || done.text, timing: done.timing, streamed: true, closing: !!done.closing, ikna: done.ikna, sonuc: done.sonuc || '' };
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { const err = new Error(data.error || 'Bir hata oluştu'); err.status = res.status; throw err; }
     const text = (data.text || '').trim();
     if (!text) throw new Error('Boş yanıt');
-    return { text, expression: data.expression || 'notr', tagged: data.tagged || text, timing: data.timing, streamed: false, closing: !!data.closing };
+    return { text, expression: data.expression || 'notr', tagged: data.tagged || text, timing: data.timing, streamed: false, closing: !!data.closing, ikna: data.ikna, sonuc: data.sonuc || '' };
   }
 
   async function turn(userText, isSystem){
     messages.push({ role: 'user', content: userText });
     const userBubble = isSystem ? null : addMsg('user', userText);
     setBusy(true);
-    const ph = addMsg('assistant', 'Deniz düşünüyor…'); ph.classList.add('typing');
+    const ph = addMsg('assistant', persona().name + ' düşünüyor…'); ph.classList.add('typing');
     const slow = setTimeout(() => {
-      if (ph.classList.contains('typing')) ph.textContent = 'Deniz düşünüyor… biraz uzun sürdü, lütfen bekle.';
+      if (ph.classList.contains('typing')) ph.textContent = persona().name + ' düşünüyor… biraz uzun sürdü, lütfen bekle.';
     }, 20000);
     const dr = dbgStart();
     let sp = null, shown = '';
@@ -693,10 +788,13 @@
       dr.server = out.timing || null; dr.streamed = out.streamed;
       const reply = out.text;
       ph.classList.remove('typing'); ph.textContent = reply;
-      messages.push({ role: 'assistant', content: out.tagged }); // etiketli hâli: model ifade etiketini sürdürsün
+      messages.push({ role: 'assistant', content: out.tagged }); // etiketli hâli: müşterinin gizli ikna seviyesi geçmişte taşınır
+      dr.ikna = out.ikna;
+      if (avatar && out.expression) avatar.setExpression(out.expression);
+      if (out.sonuc) lastSonuc = out.sonuc;
       if (sp) sp.end(reply); else speak(reply);
       answerPending = !isSystem;
-      // Doğal bitiş: Deniz "sormak istediğin bir şey var mı?" sorusunun ardından geri bildirimi verdi → oturumu kapat.
+      // Müşteri görüşmeyi kapattı (kabul / düşüneceğim / ret ya da süre doldu) → oturumu bitir, rapor hazırlansın.
       if (out.closing && !isSystem) setTimeout(endSession, 0);
       return true;
     } catch (e) {
@@ -711,6 +809,76 @@
       return false;
     } finally { setBusy(false); }
   }
+
+
+  // ---------- Sanal broşür ----------
+  // İçerik lib/pool.js içindeki BROCHURE ile aynıdır (sunucu, müşterinin soracağı soru için kendi kopyasını kullanır).
+  const BMARK = '[Danışman broşürü müşteriye gösterdi:';
+  const BRO = {
+    ozet: { title: 'Genel bakış', lead: 'Honda HR-V e:HEV: prize takılmayan, kendi kendini şarj eden tam hibrit kompakt SUV.', rows: [
+      ['Sistem', 'e:HEV tam hibrit (1.5 L benzinli + elektrik motoru)'], ['Sistem gücü', '131 PS'], ['Şanzıman / çekiş', 'e-CVT · önden çekiş'],
+      ['Birleşik tüketim (WLTP)', '5,4 L/100 km'], ['Bagaj hacmi', '319 L (koltuklar yatık 1289 L)'], ['Donanım seçenekleri', 'Elegance · Advance · Style+'] ] },
+    teknik: { title: 'Teknik özellikler', lead: 'Benzinli motor çoğunlukla jeneratör gibi çalışır; tekerlekleri elektrik motoru çevirir.', rows: [
+      ['Benzinli motor', '1.5 L · 107 PS · 131 Nm'], ['Elektrik motoru', '131 PS · 253 Nm'], ['0–100 km/s', '10,7 sn'], ['Azami hız', '170 km/s'],
+      ['Tüketim WLTP birleşik', '5,4 L/100 km'], ['Tüketim, düşük hızlı şehir döngüsü', '4,1 – 4,6 L/100 km'], ['CO2', '122 g/km'],
+      ['Boş ağırlık', 'yaklaşık 1452 kg'], ['Batarya garantisi', '6 yıl ya da 100.000 km'] ] },
+    donanim: { title: 'Donanımlar', lead: 'Üç donanım; tamamında 18" jant.', matrix: { cols: ['Elegance', 'Advance', 'Style+'], rows: [
+      ['18" jant', [1,1,1]], ['Kör nokta ve çapraz trafik uyarısı', [0,1,1]], ['Adaptif LED far', [0,1,1]], ['Çift bölgeli klima', [0,1,1]],
+      ['Isıtmalı direksiyon', [0,1,1]], ['Panoramik cam tavan', [0,0,1]], ['Çok açılı kamera', [0,0,1]], ['Kablosuz şarj', [0,0,1]] ] } },
+    guvenlik: { title: 'Güvenlik', lead: 'Aktif ve pasif güvenlik donanımları donanıma göre değişir.', rows: [
+      ['Euro NCAP', '4 yıldız (2022)'], ['Kör nokta ve çapraz trafik uyarısı', 'Advance ve Style+'], ['Adaptif LED far', 'Advance ve Style+'], ['Çok açılı kamera', 'Yalnızca Style+'] ] },
+    fiyat: { title: 'Fiyat', lead: 'Fiyat donanıma göre değişir; güncel liste bayide teyit edilir.', rows: [
+      ['Yaklaşık fiyat aralığı', '2,4 – 2,7 milyon TL'], ['Liste dönemi', 'Eylül 2026 (tahmini)'], ['Kampanya ve takas', 'Bayiden öğrenilir'] ] }
+  };
+  const broShown = new Set();
+  let broCur = 'ozet';
+  function sysNote(text, withLink){
+    const d = el('div', 'sysnote', text);
+    if (withLink){ const b = el('button', '', 'Tekrar aç'); b.onclick = () => openBro(withLink); d.append(b); }
+    $('log').appendChild(d); $('log').scrollTop = $('log').scrollHeight;
+  }
+  function canShow(){ return !busy && !finished && messages.some(m => m.role === 'assistant') && !broShown.has(broCur); }
+  function renderBro(){
+    const tabs = $('broTabs'); tabs.innerHTML = '';
+    Object.keys(BRO).forEach(k => {
+      const b = el('button', '', BRO[k].title + (broShown.has(k) ? ' ✓' : ''));
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === broCur ? 'true' : 'false');
+      b.onclick = () => { broCur = k; renderBro(); };
+      tabs.append(b);
+    });
+    const sec = BRO[broCur], page = $('broPage'); page.innerHTML = '';
+    page.append(el('h2', '', sec.title), el('p', 'lead', sec.lead));
+    const t = document.createElement('table');
+    if (sec.matrix){
+      t.className = 'mx';
+      const hr = document.createElement('tr'); hr.append(el('th', '', 'Özellik')); sec.matrix.cols.forEach(c => hr.append(el('th', '', c))); t.append(hr);
+      sec.matrix.rows.forEach(r => { const tr = document.createElement('tr'); tr.append(el('td', '', r[0])); r[1].forEach(v => tr.append(el('td', v ? 'yes' : 'no', v ? '●' : '–'))); t.append(tr); });
+    } else sec.rows.forEach(r => { const tr = document.createElement('tr'); tr.append(el('td', '', r[0]), el('td', '', r[1])); t.append(tr); });
+    page.append(t);
+    page.append(el('p', 'lead', sec.matrix ? '● = donanımda var, – = yok' : ''));
+    const show = $('broShow');
+    show.disabled = !canShow();
+    show.textContent = broShown.has(broCur) ? 'Gösterildi ✓' : 'Müşteriye göster';
+  }
+  function openBro(key){
+    if (finished) return;
+    if (key && BRO[key]) broCur = key;
+    renderBro(); $('brochure').classList.add('open');
+  }
+  function closeBro(){ $('brochure').classList.remove('open'); }
+  $('broBtn').onclick = () => openBro();
+  $('broClose').onclick = closeBro; $('broDone').onclick = closeBro;
+  $('brochure').addEventListener('click', e => { if (e.target === $('brochure')) closeBro(); });
+  $('broShow').onclick = async () => {
+    if (!canShow()) return;
+    const key = broCur;
+    if (listening) stopListening(false);
+    closeBro();
+    broShown.add(key);
+    sysNote('📖 Broşürün "' + BRO[key].title + '" bölümünü müşteriye gösterdin.', key);
+    const ok = await turn(BMARK + ' ' + key + ']', true);
+    if (!ok) broShown.delete(key);
+  };
 
   // ---------- Ölçüm paneli (adresin sonuna ?debug=1 ekleyince görünür) ----------
   const DEBUG = /[?&]debug=1/.test(location.search);
@@ -742,6 +910,7 @@
         'Sunucu (Claude): ' + sv + '\n' +
         'Model         : ' + (last && last.server && last.server.modelId ? last.server.modelId : '—') + '\n' +
         'Girdi token   : ' + (last && last.server && last.server.inTok ? last.server.inTok + ' (önbellekten ' + (last.server.cacheRead || 0) + ', yeni yazılan ' + (last.server.cacheWrite || 0) + ')' : '—') + (last && last.server && last.server.retried ? ' · TEKRAR DENENDİ' : '') + '\n' +
+        'İkna (gizli)  : ' + (last && last.ikna !== undefined ? last.ikna + '/3' : '—') + '\n' +
         'Ses servisi   : ' + (cloudVoice || 'tarayıcı') + '\n' +
         'Avatar FPS    : ' + (avatar && avatar.fps ? avatar.fps.toFixed(0) : '—');
     }, 500);
@@ -773,7 +942,7 @@
     if (listening) stopListening(false);
     const pending = $('text').value.trim();
     if (pending) { ignoreResults = true; $('text').value = ''; await turn(pending, false); }
-    const ok = await turn('[Aday mülakatı bitirmek istiyor. Şimdi o ana kadarki konuşmaya göre geri bildirimini ver.]', true);
+    const ok = await turn('[Danışman görüşmeyi bitirmek istiyor. Görüşmeyi şimdi müşteri olarak kapat.]', true);
     if (ok) endSession();
   };
 
@@ -781,17 +950,17 @@
     finished = true; setBusy(false);
     clearInterval(timerId);
     const d = document.createElement('div'); d.className = 'done';
-    d.textContent = 'Mülakat bitti. Katıldığın için teşekkürler!';
+    d.textContent = 'Görüşme bitti. Geri bildirimin hazırlanıyor.';
     $('log').appendChild(d);
-    $('finishBtn').style.display = 'none'; $('restartBtn').style.display = '';
+    $('finishBtn').style.display = 'none'; $('broBtn').style.display = 'none'; closeBro(); $('restartBtn').style.display = '';
     renderInsights();
-    const wait = document.createElement('div'); wait.className = 'panel muted'; wait.textContent = 'Cevap cevap geri bildirim hazırlanıyor…';
+    const wait = document.createElement('div'); wait.className = 'panel muted'; wait.textContent = 'Satış adımları ve mesaj bazlı geri bildirim hazırlanıyor…';
     $('log').appendChild(wait); $('log').scrollTop = $('log').scrollHeight;
     const loadReport = () => {
-      wait.textContent = 'Cevap cevap geri bildirim hazırlanıyor…';
-      fetchReport().then(r => { wait.remove(); renderReport(r); })
+      wait.textContent = 'Satış adımları ve mesaj bazlı geri bildirim hazırlanıyor…';
+      fetchReport().then(r => { wait.remove(); renderReport(r.report, r.meta); })
         .catch(e => {
-          wait.textContent = 'Cevap bazlı geri bildirim hazırlanamadı (' + (e.message || 'bilinmeyen hata') + '). ';
+          wait.textContent = 'Geri bildirim hazırlanamadı (' + (e.message || 'bilinmeyen hata') + '). ';
           const btn = el('button', 'btn ghost', 'Yeniden dene');
           btn.onclick = loadReport;
           wait.appendChild(btn);
@@ -802,29 +971,24 @@
   $('restartBtn').onclick = () => location.reload();
 
   // ---------- Metrikler ----------
+  const stripT = t => String(t || '').replace(/\[\s*(?:ikna|itiraz|sonuc|ifade)\s*:[^\]]*\]\s*/gi, '').trim();
   function computeMetrics(){
     const userText = messages.filter(m => m.role === 'user' && !m.content.startsWith('['))
       .map(m => m.content).join(' ');
+    const custText = messages.filter(m => m.role === 'assistant').map(m => stripT(m.content)).join(' ');
     const tokens = userText.toLocaleLowerCase('tr-TR').split(/[^a-zçğıöşü0-9]+/).filter(Boolean);
     const words = tokens.length;
+    const custWords = custText.split(/\s+/).filter(Boolean).length;
     const count = list => tokens.filter(t => list.includes(t)).length;
     let bigram = 0;
     for (let i = 0; i < tokens.length - 1; i++) if (tokens[i] === 'bilmiyorum' && tokens[i+1] === 'ama') bigram++;
     const fillers = count(['şey','yani','ııı','ıı','işte','hani','eee','hmm','hımm']);
     const hedges = count(['galiba','sanırım','herhalde','belki','aslında']) + bigram;
-    const I = count(['ben','bana','beni','benim','benden']);
-    const We = count(['biz','bize','bizi','bizim','bizden']);
-    const total = M.candMs + M.aiMs;
-    const avg = M.thinks.length ? M.thinks.reduce((a,b)=>a+b,0) / M.thinks.length : null;
-    const max = M.thinks.length ? Math.max(...M.thinks) : null;
     return {
-      words,
+      words, custWords,
       fillers, fillersPer100: words ? fillers / words * 100 : 0,
       hedges, hedgesPer100: words ? hedges / words * 100 : 0,
-      I, We, ownership: (I + We) ? I / (I + We) * 100 : null,
-      candPct: total ? M.candMs / total * 100 : null,
-      thinkAvg: avg, thinkMax: max,
-      cuts: M.cuts, pauses: M.pauses
+      talkPct: (words + custWords) ? words / (words + custWords) * 100 : null
     };
   }
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -846,56 +1010,45 @@
     const m = computeMetrics();
     const box = el('div', 'panel');
     box.append(el('h3', '', 'Konuşma tarzı'));
-    box.append(el('div', 'muted', 'Cevaplarındaki kelimelere göre ne kadar net ve emin konuştuğun.'));
+    box.append(el('div', 'muted', 'Sözlerindeki kelimelere göre ne kadar net konuştuğun ve müşteriye ne kadar söz bıraktığın.'));
     const grid = el('div', 'grid');
     grid.style.marginTop = '12px';
     grid.append(statCard('Kaçamak ifadeler', m.hedgesPer100.toFixed(1) + ' / 100', m.hedges + ' adet ("galiba", "sanırım" vb.) · 2 altı emin duyulur',
       statusBy(m.words ? m.hedgesPer100 : null, v => v < 2, v => v < 4)));
     grid.append(statCard('Dolgu kelimeler', m.fillersPer100.toFixed(1) + ' / 100', m.fillers + ' adet ("şey", "yani" vb.) · 3 altı temiz duyulur',
       statusBy(m.words ? m.fillersPer100 : null, v => v < 3, v => v < 6)));
-    grid.append(statCard('Ben / biz', m.ownership === null ? '—' : Math.round(m.ownership) + '% ben', m.I + ' "ben" · ' + m.We + ' "biz" · kendi katkını anlatıyor musun',
-      statusBy(m.ownership, v => v >= 80, v => v >= 60)));
+    grid.append(statCard('Konuşma payın', m.talkPct === null ? '—' : Math.round(m.talkPct) + '%', m.words + ' kelime sen · ' + m.custWords + ' kelime müşteri · iyi satışta müşteri de konuşur',
+      statusBy(m.talkPct, v => v <= 55, v => v <= 70)));
     box.append(grid);
     $('log').appendChild(box); $('log').scrollTop = $('log').scrollHeight;
   }
 
-  // Her mülakatta işe yarayacak genel rehber (kariyer merkezlerinin önerilerinden derlendi; teknik adlar kullanılmaz)
+  // Her satış görüşmesinde işe yarayacak kısa rehber
   function guideBlock(){
     const d = document.createElement('details');
     d.className = 'guide';
-    d.append(el('summary', '', 'Her mülakatta işine yarayacak rehber'));
-    const sec = (title, items, ordered) => {
+    d.append(el('summary', '', 'Her satış görüşmesinde işine yarayacak rehber'));
+    const sec = (title, items) => {
       const w = el('div', 'fb'); w.append(el('span', 'lab', title));
-      const l = el(ordered ? 'ol' : 'ul', 'clean'); items.forEach(x => l.append(el('li', '', x))); w.append(l); d.append(w);
+      const l = el('ul', 'clean'); items.forEach(x => l.append(el('li', '', x))); w.append(l); d.append(w);
     };
-    sec('Bir örnek anlatırken', [
-      'Durum: nerede, ne zaman, ne oldu? Bir iki cümleyle kısa tut.',
-      'Görevin: senden beklenen neydi?',
-      'Aksiyonun: senin yaptıkların, "ben" diliyle. Anlatımın en büyük kısmı burası olsun.',
-      'Fark ve sonuç: ne değişti? Mümkünse bir sayı ver (süre, yüzde, kişi sayısı).',
-      'Öğrendiğin: bir dahakine neyi farklı yapardın?'
-    ], true);
-    d.append(el('div', 'muted', 'Okul, kulüp, staj, part-time ya da gönüllü çalışma örneklerinin hepsi geçerli.'));
-    sec('Mülakattan önce', [
-      'Kurumu, pozisyonu ve sektörü araştır; neden orada olmak istediğini iki üç cümleyle söyleyebil.',
-      '"Kendini tanıt" cevabını bir iki dakikalık düzenli bir özet olarak hazırla.',
-      'Takım çalışması, zorluk ya da hata, başarı ve önceliklendirme için üç dört örnek hazırla ve sesli prova et.',
-      'Sormak için iki üç soru hazırla (ör. ekipte bir gün nasıl geçiyor, ilk aylarda başarı nasıl ölçülüyor).'
+    sec('Önce dinle', [
+      'Ürüne girmeden önce iki üç açık uçlu soru sor: nasıl kullanıyor, neye önem veriyor, şu anki aracından ne bekliyor?',
+      'İtirazın arkasındaki nedeni sor; çoğu zaman söylenen şey asıl endişe değildir.'
     ]);
-    sec('Mülakat sırasında', [
-      'Sorulan soruya doğrudan cevap ver; emin değilsen soruyu netleştirmeyi iste.',
-      'Cevaplarını bir iki dakikada tut; "şey", "yani" gibi dolgu kelimeleri azalt, "galiba" yerine net cümle kur.',
-      'Ekip işlerinde kendi katkını anlat.',
-      'Bilmediğin bir konuda uydurma; nasıl öğreneceğini söyle.'
+    sec('İtirazı karşılarken', [
+      'Önce anladığını göster, sonra doğru ve somut cevap ver, sonunda "bu sizi rahatlattı mı?" diye kontrol et.',
+      'Rakibi ya da müşterinin alışkanlığını kötüleme; müşteri kendi kararını savunmak zorunda hisseder.',
+      'Bilmediğin bir şeyi uydurma; "öğrenip yazılı vereyim" demek güven kazandırır.'
     ]);
-    sec('Mülakattan sonra', [
-      'Bir gün içinde kısa bir teşekkür e-postası gönder.',
-      'Neyin iyi gittiğini, neyin zorladığını not al; bir sonraki provada o soruya odaklan.'
+    sec('Kapanırken', [
+      'Konuşulanları kısaca özetle ve müşteriyi deneme sürüşüne davet et: gün ve saat öner, onayını iste. Yalnızca fiyat ya da teklif önermek yetmez.',
+      'Verdiğin her taahhüdü, ancak yerine getirebileceğin kadar ver.'
     ]);
     return d;
   }
 
-  // ---------- Cevap bazlı rapor ----------
+  // ---------- Rapor ----------
   async function fetchReport(){
     const res = await fetch('/api/report', {
       method: 'POST',
@@ -904,49 +1057,101 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.report) throw new Error((data.error || 'Rapor alınamadı') + (data.detail ? ' – ' + data.detail : ''));
-    return data.report;
+    return data;
   }
   const lvlClass = l => l === 'Güçlü' ? 'g' : l === 'Gelişiyor' ? 'd' : l === 'Geliştirilmeli' ? 'r' : 'n';
+  const stClass = l => l === 'Karşılandı' || l === 'Doğru' ? 'g' : l === 'Kısmen' || l === 'Abartılı' ? 'd' : 'r';
   function labeled(parent, label, text){
     if (!text) return;
     const f = el('div', 'fb');
     f.append(el('span', 'lab', label), document.createTextNode(text));
     parent.appendChild(f);
   }
-  function renderReport(r){
+  function renderReport(r, meta){
+    meta = meta || {};
+    const top = el('div', 'panel');
+    const oc = el('div', 'outcome ' + (meta.outcome || 'dusunecegim'), meta.outcomeText || '');
+    top.append(oc);
+    if (meta.overall !== null && meta.overall !== undefined){
+      const g = el('div', 'grid'); g.style.marginTop = '12px';
+      g.append(statCard('Genel puan', meta.overall + ' / 100', 'Dört boyutun puan ortalaması', statusBy(meta.overall, v => v >= 75, v => v >= 55)));
+      const tr = meta.trajectory || [];
+      const trCard = el('div', 'stat');
+      trCard.append(el('div', 'lbl', 'Müşterinin ikna seviyesi'));
+      const bars = el('div', 'traj');
+      tr.forEach(v => { const b = document.createElement('i'); b.style.height = (14 + v * 28) + '%'; if (v >= 3) b.className = 'l3'; b.title = v + '/3'; bars.append(b); });
+      trCard.append(bars, el('div', 'note', 'Her müşteri yanıtından sonra: ' + (tr.join(' → ') || '—') + ' (3 = ikna oldu)'));
+      g.append(trCard);
+      top.append(g);
+    }
+    if ((meta.brochure || []).length) { const bl = el('div', 'muted', '📖 Müşteriye gösterilen broşür bölümleri: ' + meta.brochure.join(', ')); bl.style.marginTop = '10px'; top.append(bl); }
+    if (r.summary) { const sm = el('div', 'muted', r.summary); sm.style.marginTop = '10px'; top.append(sm); }
+    if ((r.dimensions || []).length){
+      top.append(el('h3', 'sec', 'Dört boyutta değerlendirme'));
+      (r.dimensions).forEach(d => {
+        const row = el('div', 'comp');
+        const head = el('div', '');
+        head.append(el('b', '', d.name || ''), el('span', 'lvl ' + lvlClass(d.level), (d.level || '') + (d.score ? ' · ' + d.score + '/5' : '')));
+        row.append(head, el('div', 'muted', d.reason || ''));
+        labeled(row, 'Neyi daha iyi yapmalıydın', d.better);
+        top.append(row);
+      });
+    }
+    $('log').appendChild(top);
+
     const box = el('div', 'panel');
-    box.append(el('h3', '', 'Yetkinlikler'));
-    (r.competencies || []).forEach(c => {
+    box.append(el('h3', '', 'Satış adımları'));
+    (r.steps || []).forEach(c => {
       const row = el('div', 'comp');
       const head = el('div', '');
-      head.append(el('b', '', c.name || ''), el('span', 'lvl ' + lvlClass(c.level), c.level || 'Yeterli veri yok'));
+      head.append(el('b', '', c.name || ''), el('span', 'lvl ' + lvlClass(c.level), (c.level || 'Yeterli veri yok') + (c.score ? ' · ' + c.score + '/5' : '')));
       row.append(head, el('div', 'muted', c.reason || ''));
+      labeled(row, 'Daha iyi yapmak için', c.better);
       box.appendChild(row);
     });
-    box.append(el('h3', 'sec', 'Cevap cevap'));
+    if ((r.objections || []).length){
+      box.append(el('h3', 'sec', 'İtirazlar'));
+      r.objections.forEach(o => {
+        const row = el('div', 'comp');
+        const head = el('div', '');
+        head.append(el('b', '', o.topic || ''), el('span', 'lvl ' + stClass(o.status), o.status || ''));
+        row.append(head, el('div', 'muted', o.note || ''));
+        box.appendChild(row);
+      });
+    }
+    box.append(el('h3', 'sec', 'Mesaj mesaj'));
     (r.answers || []).forEach((a, i) => {
       const d = document.createElement('details');
-      d.append(el('summary', '', 'Soru ' + (i + 1) + ' · ' + (a.question || '')));
-      if (a.excerpt) d.append(el('div', 'muted', '“' + a.excerpt + '”'));
+      d.append(el('summary', '', (i + 1) + '. ' + (a.customer || '') + (a.effect ? ' · ikna: ' + a.effect : '')));
+      if (a.excerpt) d.append(el('div', 'muted', 'Sen: “' + a.excerpt + '”'));
       const body = el('div', 'fb');
       labeled(body, 'İyi yaptığın', a.good);
       labeled(body, 'Farklı yapabilirdin', a.improve);
-      labeled(body, 'İdeal cevabın yapısı', a.ideal);
       if (a.stronger){
-        const s = el('div', 'stronger', a.stronger);
-        body.append(el('span', 'lab', 'Daha güçlü bir ifade'), s);
+        const sg = el('div', 'stronger', a.stronger);
+        body.append(el('span', 'lab', 'Daha güçlü bir ifade'), sg);
       }
       d.appendChild(body);
       box.appendChild(d);
     });
+    if ((r.facts || []).length){
+      box.append(el('h3', 'sec', 'Bilgi doğruluğu'));
+      r.facts.forEach(f => {
+        const row = el('div', 'comp');
+        const head = el('div', '');
+        head.append(el('b', '', f.claim || ''), el('span', 'lvl ' + stClass(f.verdict), f.verdict || ''));
+        row.append(head, el('div', 'muted', f.note || ''));
+        box.appendChild(row);
+      });
+    }
     const two = el('div', 'grid');
     two.style.marginTop = '12px';
     const left = el('div', 'panel'); left.style.margin = '0';
     left.append(el('h3', '', 'Güçlü yanlar'));
-    const ls = el('ul', 'clean'); (r.strengths || []).forEach(s => ls.append(el('li', '', s))); left.append(ls);
+    const ls = el('ul', 'clean'); (r.strengths || []).forEach(x => ls.append(el('li', '', x))); left.append(ls);
     const right = el('div', 'panel'); right.style.margin = '0';
     right.append(el('h3', '', 'Üzerinde çalış'));
-    const rs = el('ul', 'clean'); (r.improvements || []).forEach(s => rs.append(el('li', '', s))); right.append(rs);
+    const rs = el('ul', 'clean'); (r.improvements || []).forEach(x => rs.append(el('li', '', x))); right.append(rs);
     two.append(left, right);
     box.append(two);
     if ((r.nextSteps || []).length){
@@ -972,6 +1177,7 @@
     const s = Math.floor((Date.now() - startedAt) / 1000);
     $('timer').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
   }
+  renderPersonas();
   $('startBtn').onclick = async () => {
     accessCode = $('code').value.trim(); store.set('mp_code', accessCode);
     $('start').style.display = 'none'; $('chat').style.display = 'flex';
@@ -979,16 +1185,15 @@
     // Tarayıcılar sesi ancak bir tıklamadan sonra çalar; bu tıklama sesi "açar".
     unlockAudio();
     await loadVoiceConfig();
-    // Oturum planı: senaryo + havuzdan rastgele yetkinlik + yerleşim (ilk üç sorudan biri). Sunucu bunu doğrular.
-    const scenario = SCENARIO_POOLS[$('scenario').value] ? $('scenario').value : 'genel';
-    const pool = SCENARIO_POOLS[scenario];
-    const plan = {
-      scenario,
-      competency: pool[Math.floor(Math.random() * pool.length)],
-      slot: Math.floor(Math.random() * 3),
-      seed: 1 + Math.floor(Math.random() * 1e9)   // soru havuzundan bu oturumun soruları (sunucuda seçilir)
-    };
-    await turn('[Mülakat başladı] ' + JSON.stringify(plan), true);
+    // Avatar: seçilen müşterinin görünümüyle kurulur (Honda showroom müşterisi)
+    if (window.DenizAvatar) {
+      const p = persona();
+      avatar = DenizAvatar.mount($('avatar'), { fit: 'cover', base: 'hafif_gulumseme', variant: p.variant, label: p.name });
+    }
+    $('pName').textContent = persona().name; setState(IDLE);
+    // Oturum planı: yalnızca müşteri profili. Sunucu bunu doğrular.
+    const plan = { persona: personaId };
+    await turn('[Görüşme başladı] ' + JSON.stringify(plan), true);
   };
 })();
 </script>

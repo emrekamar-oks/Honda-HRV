@@ -1,70 +1,66 @@
-# Mülakat Provası – Kurulum (yaklaşık 15 dakika)
+# SimulAI · Honda Satış Provası – Kurulum (yaklaşık 15 dakika)
+
+Yapay zekâ müşteriyi oynar, kullanıcı Honda satış danışmanıdır. İki müşteri profili var: **Sevim Hanım** (Toyota'ya gönül vermiş) ve **Kerem Bey** (tam elektrik isteyen, teknik). Görüşme sonunda satış adımları puanı, itiraz karşılama ve bilgi doğruluğu raporu çıkar.
 
 ## Gerekenler
-1. **Anthropic API anahtarı**: https://console.anthropic.com → API Keys → Create Key. Hesaba kredi yükleyin (birkaç günlük festival için küçük bir tutar genelde yeterli; Console'da harcama limiti koymanızı öneririm).
-2. **Vercel hesabı** (ücretsiz): https://vercel.com → GitHub veya e-posta ile kayıt.
+1. **Anthropic API anahtarı** (console.anthropic.com → API Keys). Harcama limiti koymanızı öneririm.
+2. **Vercel hesabı**. Bu klasörü yeni, **ayrı bir GitHub deposuna** yükleyin (Private) ve Vercel'de **Add New → Project** ile bağlayın. Mülakat provası projesine dokunmaz.
+3. **Google Cloud** (ses için): Text-to-Speech ve Speech-to-Text API'leri.
 
-## Yayına alma (tarayıcıdan, kod bilgisi gerekmez)
-1. Bu klasörü bir GitHub deposuna yükleyin (github.com → New repository → "uploading an existing file" → klasördeki her şeyi sürükleyin). Depoyu **Private** yapın.
-2. Vercel → **Add New → Project** → bu depoyu seçin → **Deploy**'a basmadan önce **Environment Variables** bölümüne şunları ekleyin:
-   - `ANTHROPIC_API_KEY` = API anahtarınız
-   - `ACCESS_CODE` = standta kullanılacak erişim kodu (ör. `festival2026`)
-   - (isteğe bağlı) `MODEL` = kapanış geri bildirimi ve cevap cevap rapor için model; boş bırakılırsa `claude-sonnet-5-5`
-   - (önerilen) `MODEL_TURN` = mülakat soruları için hızlı model, ör. `claude-haiku-5-5`. Boş bırakılırsa sorular da `MODEL` ile çalışır.
-3. **Deploy**. Birkaç dakika sonra `https://<proje-adı>.vercel.app` adresi hazır olur.
+## Vercel ortam değişkenleri (Deploy'dan önce)
+| Değişken | Değer |
+|---|---|
+| `ANTHROPIC_API_KEY` | API anahtarı |
+| `ACCESS_CODE` | demo erişim kodu (zorunlu; ses servisi açık kalmasın) |
+| `MODEL_TURN` | müşteri konuşma turları için hızlı model, ör. `claude-haiku-5-5` |
+| `MODEL` | rapor için kaliteli model; boşsa `claude-sonnet-5-5` |
+| `TTS_PROVIDER` | `google` |
+| `GOOGLE_TTS_API_KEY` | Google anahtarı |
+| `TTS_VOICE_F` | Sevim Hanım'ın sesi (kadın Türkçe ses) |
+| `TTS_VOICE_M` | Kerem Bey'in sesi (erkek Türkçe ses) |
+| `STT_PROVIDER` | `google` (**iPhone mikrofonu için gerekli**) |
+| `GOOGLE_STT_API_KEY` | boşsa `GOOGLE_TTS_API_KEY` kullanılır; anahtara Speech-to-Text API'yi de ekleyin |
 
-Alternatif (terminal): klasörde `npx vercel` → ardından `npx vercel env add ...` ve `npx vercel --prod`.
+Sesleri seçmek için deploy sonrası `/ses-test.html` sayfasını açın, erişim kodunu girin, **Sesleri yükle** ile kadın ve erkek bir sesi dinleyip adını `TTS_VOICE_F` / `TTS_VOICE_M` olarak girin. Boş bırakırsanız ikisi de `TTS_VOICE` ile konuşur.
+
+## iPhone mikrofonu (önceki sorunun çözümü korunmuştur)
+- iPhone'da tarayıcının kendi ses tanıması ikinci basışta yazı döndürmüyor; bu yüzden iPhone/iPad'de ses kaydedilip `api/stt.js` ile Google'da yazıya çevrilir. **`STT_PROVIDER=google` tanımlı olmalı**, aksi halde iPhone'da yalnızca yazarak devam edilir.
+- Her mikrofon basışında mikrofon akışı bırakılır ve yenisi açılır; ses dosyası oturumu mikrofondan önce serbest bırakılır.
+- Test: iPhone Safari'de görüşmeye başlayın → mikrofona basıp konuşun → tekrar basın ("Yazıya çevriliyor…") → müşteri cevabını dinleyin → mikrofona **ikinci kez** basıp tekrar deneyin. Bunu en az 3 tur üst üste deneyin.
+- `STT_MODE`: varsayılan `ios` (yalnızca iPhone/iPad bulut tanıma); Android'de sorun olursa `mobile`.
 
 ## Kullanım
-- Standta **Chrome** kullanın (sesli giriş Chrome/Edge'de en iyi çalışır; Safari ve Firefox'ta yazarak devam edilir).
-- İlk açılışta erişim kodunu girin; tarayıcı kodu hatırlar.
-- Mikrofon izni sorulduğunda **İzin ver**.
-- Gürültülü ortamda yaka mikrofonu veya kulaklık-mikrofon kullanın.
+- Bilgisayarda Chrome, iPhone'da Safari. İlk açılışta erişim kodu ve mikrofon izni.
+- Adresin sonuna `?debug=1` eklenirse sağ üstte ölçüm paneli açılır (ilk kelime süresi, müşterinin gizli ikna seviyesi dahil).
+
+## Nasıl çalışır
+- **Gizli ikna seviyesi (0–3):** Müşteri her yanıtında kendi seviyesini etiketle işaretler (ekranda görünmez). Sunucu en fazla +1 yükselmeye izin verir. 3'e çıkıp danışman somut adım (deneme sürüşü, teklif) önerirse müşteri kabul eder; 12 danışman mesajında olmazsa ya da danışman bitirirse "düşüneceğim" ile kapanır; çok kötü giden görüşmede ret olabilir.
+- **Rapor:** 5 satış adımı (1–5 puan, nitel seviye), genel puan (0–100), itiraz karşılama, mesaj mesaj geri bildirim, bilgi doğruluğu, müşterinin ikna seyri.
 
 ## Dosyalar
-- `public/index.html` (uygulama), `public/avatar.js` (Deniz avatarı), `public/ses-test.html` (ses karşılaştırma sayfası), `public/images/`
-- `api/chat.js`, `api/report.js`, `api/tts.js` (bulut seslendirme), `api/stt.js` (bulut ses tanıma)
-- `lib/pool.js` (senaryolar ve yetkinlikler), `lib/lexicon.js` (İngilizce kelimeler için telaffuz sözlüğü)
-- GitHub'a yüklerken `lib` klasörünü de yükleyin; `api` dosyaları bu klasöre ihtiyaç duyar.
+- `lib/pool.js`: personalar, itirazlar, gizli bilgiler, araç bilgi kartı (HR-V / Corolla Cross), satış adımları. **Persona metni ve bilgi kartını buradan düzenleyin.**
+- `api/chat.js`: müşteri prompt'u ve ikna mekaniği · `api/report.js`: rapor · `api/tts.js`, `api/stt.js`, `lib/lexicon.js`: ses
+- `public/index.html` (uygulama), `public/avatar.js` (Sevim ve Kerem avatarları), `public/ses-test.html`
 
-## Deniz'in sesi (bulut seslendirme)
-Tarayıcı sesi cihazdan cihaza değişir. Her cihazda aynı ve kaliteli ses için bir bulut servisi bağlanır. Servis bağlanmazsa ya da hata verirse uygulama otomatik olarak tarayıcı sesine döner.
+## Bilgi kartı hakkında
+Araç bilgileri Honda ve Toyota Türkiye broşür özetlerinden ve basın haberlerinden (Temmuz–Eylül 2026) derlendi; fiyatlar yaklaşıktır. Demo öncesi `lib/pool.js` içindeki `VEHICLE_FACTS` bölümünü bayi fiyat listesiyle ve resmi broşürle teyit edin; özellikle Honda SENSING'in Türkiye donanımı ve Toyota batarya garantisi kartta bilinçli olarak yoktur.
 
-1. Anahtar alın (birini ya da ikisini):
-   - **ElevenLabs**: elevenlabs.io → Profil → API Keys → anahtar oluşturun. Türkçe ses için **Voice Library**'de dil filtresini Turkish yapıp beğendiğiniz sesleri **Add to my voices** ile ekleyin (test sayfası yalnızca "My voices" listesini görür).
-   - **Google**: console.cloud.google.com → projede faturalandırmayı açın → **Cloud Text-to-Speech API**'yi etkinleştirin → Credentials → **Create API key** → anahtarı yalnızca Text-to-Speech API ile sınırlayın.
-2. Vercel → Settings → Environment Variables: `ELEVENLABS_API_KEY` ve/veya `GOOGLE_TTS_API_KEY` ekleyin → Redeploy.
-3. `https://<proje-adı>.vercel.app/ses-test.html` sayfasını açın, erişim kodunu girin, **Sesleri yükle** ile sesleri getirip aynı cümleleri karşılaştırın. Her seslendirmeden sonra kartın altında `TTS_VOICE` (ve ElevenLabs için `TTS_MODEL`) değeri yazar.
-4. Seçtiğiniz sesi Vercel'e girin ve Redeploy edin:
-   - `TTS_PROVIDER` = `elevenlabs` ya da `google`
-   - `TTS_VOICE` = test sayfasında yazan değer
-   - `TTS_MODEL` = (yalnızca ElevenLabs) test sayfasında yazan değer
-   - (isteğe bağlı) `TTS_LEXICON` = `auto` (varsayılan: Google'da sözlük açık, ElevenLabs'te kapalı), `1` ya da `0`
-5. Sözlüğe kelime eklemek için `lib/lexicon.js` dosyasına satır ekleyin (ör. `[/\bfeedback\b/gi, 'fidbek']`).
+## Demo sonrası
+Vercel'de projeyi silin veya `ACCESS_CODE`'u değiştirin; Anthropic ve Google anahtarlarını iptal edin.
 
-Maliyet: bir mülakatta Deniz yaklaşık 4–5 bin karakter konuşur. `ACCESS_CODE` mutlaka tanımlı olsun; aksi halde ses servisi herkese açık kalır. Servis panelinde aylık harcama limiti koymanızı öneririm.
 
-## Hız ölçümü ve test ayarları
-- Adresin sonuna `?debug=1` ekleyin (ör. `https://<proje-adı>.vercel.app/?debug=1`). Sağ üstte bir ölçüm paneli açılır: Claude'un ilk kelime süresi, cevabın tamamlanma süresi, sesin başlama süresi, ses parçalarının hazırlanma süresi ve avatarın kare hızı. Her satırda son cevap ve ortalama yazar.
-- DevTools → Network'te `chat` satırına tıklayıp **Timing**'e bakınca **Server Timing** bölümünde Claude'un süresi ayrıca görünür (akışlı cevapta `model-ttft` = ilk kelime; akışsızda `model` ve `total`). `tts` satırında `provider` = ses servisinin süresi.
-- Vercel → Environment Variables ile karşılaştırma anahtarları (değiştirdikten sonra Redeploy):
-  - `STREAM` = `0` → akışlı cevabı kapatır (Deniz cevabın tamamını bekleyip öyle konuşur). Boş bırakınca açık.
-  - `EXPRESSIONS` = `1` → Deniz'in yüz ifadesi etiketini açar. Varsayılan kapalı: avatar hep hafif gülümser.
-- Akış Vercel'de çalışıyorsa panelde "İlk kelime" süresi "Cevap tamam" süresinden belirgin kısa olur. İkisi hep eşitse Vercel cevabı topluca gönderiyor demektir; uygulama yine çalışır, yalnızca akışın hız kazancı olmaz.
+## Sanal broşür ve 5 adımlı satış
 
-## Telefonda sesli cevap (iPhone)
-iPhone'da tarayıcının kendi ses tanıması ilk seferden sonra yazı döndürmeyebiliyor. Bunun için ses kaydedilip Google Speech-to-Text ile yazıya çevrilir (`api/stt.js`).
-1. Google Cloud'da (Text-to-Speech ile aynı projede) **Cloud Speech-to-Text API**'yi etkinleştirin.
-2. API anahtarı: Text-to-Speech anahtarını yalnızca o API ile sınırladıysanız Credentials → anahtar → API restrictions bölümüne **Cloud Speech-to-Text API**'yi de ekleyin. Ya da ayrı bir anahtar oluşturup `GOOGLE_STT_API_KEY` olarak girin.
-3. Vercel → Environment Variables: `STT_PROVIDER` = `google` → Redeploy.
-4. (isteğe bağlı) `STT_MODE`: varsayılan `ios` → yalnızca iPhone/iPad bulut ses tanıma kullanır; bilgisayar ve Android'de tarayıcının kendi (ücretsiz) ses tanıması çalışır. `mobile` → Android telefonlar da bulut kullanır. `all` → bilgisayar dahil her cihaz.
-Bu yolda konuşma, mikrofon kapatılınca yazıya çevrilir ("Yazıya çevriliyor…") ve cevap kendiliğinden gönderilir. Maliyet: ayda ilk 60 dakika ücretsiz, sonrası dakika başına 0,024 $ (V1 standart, veri kaydı kapalı).
+- Görüşme sırasında "📖 HR-V Broşürü" düğmesiyle sanal broşür açılır (Genel bakış, Teknik, Donanımlar, Güvenlik, Fiyat). "Müşteriye göster" denince müşteri o bölümden bir soru sorar; her bölüm bir kez gösterilebilir. Gösterme turunda ikna seviyesi değişmez, görüşme kapanmaz.
+- Broşür içeriği iki yerde durur: `lib/pool.js` içinde `BROCHURE` (müşterinin soru soracağı kopya) ve `public/index.html` içinde `BRO` (ekranda görünen kopya). Birini değiştirirsen ötekini de değiştir.
+- Adımlar: karşılama, ihtiyaç analizi, ürün sunumu, itiraz karşılama, kapanış ve deneme sürüşü. Müşteri yalnızca deneme sürüşü önerilirse kabul eder; yalnızca fiyat ya da teklif önerilirse "arabayı hiç sürmedim" der.
+- Fiyat bölümü tahmini aralıktır; bayi listesiyle güncelle.
 
-## Soru havuzu
-Sorular `lib/pool.js` dosyasında. Genel İK senaryosunda 12 soruluk bir havuz var (`bank`): her mülakatta tanışma, deneyim / kişi / hedef gruplarının her birinden rastgele bir soru ve analitik soru sorulur; buna senaryonun yetkinlik havuzundan bir ek soru eklenir. Her soru en fazla bir takip sorusuyla derinleştirilir. Açılıştaki "mülakatın amacı ve akışı" metni `opening` alanında.
+## Rapor: dört boyut
 
-## Promptu değiştirmek
-Prompt `api/chat.js` dosyasının başındaki `SYSTEM_PROMPT` içinde. Değiştirip GitHub'a yükleyince Vercel otomatik yeniden yayınlar. Prompt yalnızca sunucuda durur, sayfa kaynağında görünmez.
+Görüşme bitince rapor dört boyutta puan (1-5) ve "neyi daha iyi yapmalıydın" notu verir: Satış teknikleri (beş adımın ortalaması, sunucuda hesaplanır), Ürün bilgisi ve detaya hakimiyet, Doğru ürünü doğru konumlandırma, İkna kabiliyeti. Genel puan (0-100) bu dört puanın ortalamasıdır. Her satış adımının altında da "Daha iyi yapmak için" notu vardır. Ölçütler `api/report.js` içindeki REPORT_PROMPT'ta durur.
 
-## Festival sonrası
-Vercel'de projeyi silin veya `ACCESS_CODE`'u değiştirin; Anthropic Console'da API anahtarını iptal edin.
+## Logo ve bayi görseli
+
+- Logo: Honda'nın resmi logosunu kendi dosyan olarak `public/images/honda-logo.png` adıyla koyarsan başlangıç ekranında görünür; dosya yoksa alan boş kalır.
+- Arka plan: `public/images/bayi.jpg` varsa o kullanılır (örneğin kendi bayinin fotoğrafı). Yoksa `bayi.svg` içindeki genel, markasız showroom çizimi görünür.

@@ -1,4 +1,4 @@
-// Deniz avatarı: yarı gerçekçi çizim, yüz ifadeleri, göz kırpma, nefes ve sesle senkron ağız.
+// Müşteri avatarı (varyantlar: f = kadın, m = erkek; seçenek: variant, label): yarı gerçekçi çizim, yüz ifadeleri, göz kırpma, nefes ve sesle senkron ağız.
 // DenizAvatar.mount(el, { fit: 'cover', base: 'hafif_gulumseme' }?) → {   setListening(bool): aday konuşurken öne eğilip başını sallar   (base: varsayılan ve geri dönülen ifade)   (cover: alanı doldurur, kenarlar kırpılabilir)
 //   setExpression(ad, beklemeMs?)  ad: notr | ilgi | gulumseme | hafif_gulumseme | sasirma | hayal_kirikligi
 //   relax(ms)                      ms sonra nötr ifadeye döner
@@ -20,9 +20,11 @@
   const ALIASES = { 'nötr': 'notr', 'ilgilenme': 'ilgi', 'gülümseme': 'gulumseme', 'şaşırma': 'sasirma', 'hayal kırıklığı': 'hayal_kirikligi', 'düşünme': 'hafif_gulumseme', dusunme: 'hafif_gulumseme', 'hafif gülümseme': 'hafif_gulumseme' };
   const norm = name => { const k = String(name || '').toLowerCase().trim(); return EXPR[k] ? k : (ALIASES[k] || 'notr'); };
 
-  function svg(id, par) {
+  function svg(id, par, v, label) {
+    const male = v === 'm';
+    const cloth = male ? ['#4A5668', '#242C38', '#323B49', '#1B222C'] : ['#B05A72', '#6B2F45', '#8E4660', '#53243A'];
     return `
-<svg viewBox="0 0 360 480" width="100%" height="100%" preserveAspectRatio="${par}" role="img" aria-label="Deniz">
+<svg viewBox="0 0 360 480" width="100%" height="100%" preserveAspectRatio="${par}" role="img" aria-label="${label || 'Müşteri'}">
   <defs>
     <radialGradient id="${id}glow" cx="50%" cy="50%" r="50%">
       <stop offset="0" stop-color="#3CA8CC" stop-opacity=".55"/><stop offset="1" stop-color="#3CA8CC" stop-opacity="0"/>
@@ -37,7 +39,7 @@
       <stop offset="0" stop-color="#4A2F22"/><stop offset=".5" stop-color="#2E1C14"/><stop offset="1" stop-color="#1E120C"/>
     </linearGradient>
     <linearGradient id="${id}blazer" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1C86B8"/><stop offset="1" stop-color="#0E4A6E"/>
+      <stop offset="0" stop-color="${cloth[0]}"/><stop offset="1" stop-color="${cloth[1]}"/>
     </linearGradient>
     <radialGradient id="${id}iris" cx="45%" cy="40%" r="60%">
       <stop offset="0" stop-color="#8A5A36"/><stop offset=".7" stop-color="#5A361F"/><stop offset="1" stop-color="#2E1A0E"/>
@@ -50,17 +52,15 @@
   <ellipse class="dz-glow" cx="180" cy="215" rx="165" ry="185" fill="url(#${id}glow)" opacity=".25"/>
 
   <g class="dz-body">
-    <path d="M112 190 C100 120 140 78 182 78 C226 78 262 116 250 192 C246 238 256 278 268 314 C240 328 214 320 206 302 L154 302 C146 320 120 328 92 314 C104 278 116 238 112 190 Z" fill="url(#${id}hair)"/>
+    ${male ? '' : `<path d="M112 190 C100 120 140 78 182 78 C226 78 262 116 250 192 C246 238 256 278 268 314 C240 328 214 320 206 302 L154 302 C146 320 120 328 92 314 C104 278 116 238 112 190 Z" fill="url(#${id}hair)"/>`}
     <path d="M20 480 C24 410 52 372 112 356 C132 350 150 344 160 334 L200 334 C210 344 228 350 248 356 C308 372 336 410 340 480 Z" fill="url(#${id}blazer)"/>
     <path d="M150 338 L180 406 L210 338 Z" fill="#F4F6F8"/>
     <path d="M150 338 L169 374 L157 382 L140 347 Z" fill="#DDE4EA"/>
     <path d="M210 338 L191 374 L203 382 L220 347 Z" fill="#DDE4EA"/>
-    <path d="M140 347 L180 422 L168 444 L108 364 Z" fill="#11618C"/>
-    <path d="M220 347 L180 422 L192 444 L252 364 Z" fill="#11618C"/>
-    <path d="M60 480 C66 440 78 410 96 392" stroke="#0B3E5C" stroke-width="2" fill="none" opacity=".5"/>
-    <path d="M300 480 C294 440 282 410 264 392" stroke="#0B3E5C" stroke-width="2" fill="none" opacity=".5"/>
-    <rect x="228" y="396" width="56" height="18" rx="3" fill="#F8F8F8"/>
-    <text x="256" y="408.5" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#081828" letter-spacing=".5">DENİZ · İK</text>
+    <path d="M140 347 L180 422 L168 444 L108 364 Z" fill="${cloth[2]}"/>
+    <path d="M220 347 L180 422 L192 444 L252 364 Z" fill="${cloth[2]}"/>
+    <path d="M60 480 C66 440 78 410 96 392" stroke="${cloth[3]}" stroke-width="2" fill="none" opacity=".5"/>
+    <path d="M300 480 C294 440 282 410 264 392" stroke="${cloth[3]}" stroke-width="2" fill="none" opacity=".5"/>
     <path d="M156 268 L156 330 C166 348 194 348 204 330 L204 268 Z" fill="url(#${id}neck)"/>
   </g>
 
@@ -108,12 +108,19 @@
     <path class="dz-mline" stroke="#7E3B3A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     <ellipse class="dz-lipHi" cx="180" cy="270" rx="7" ry="2" fill="#F2B3A8" opacity=".5"/>
 
-    <path d="M118 168 C112 206 116 246 130 282 C120 278 108 250 106 214 C104 192 108 176 118 168 Z" fill="url(#${id}hair)"/>
+${male ? `<path d="M112 196 C104 128 142 86 182 86 C226 86 258 124 249 196 C246 170 236 150 218 140 C200 150 160 152 138 142 C124 154 116 174 112 196 Z" fill="url(#${id}hair)"/>
+    <path d="M114 170 C112 184 112 194 113 204 C108 196 106 182 110 168 Z" fill="url(#${id}hair)"/>
+    <path d="M246 170 C248 184 248 194 247 204 C252 196 254 182 250 168 Z" fill="url(#${id}hair)"/>
+    <path d="M150 112 C170 100 200 100 222 112" stroke="#6E4B37" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>
+    <g fill="none" stroke="#1B2A3A" stroke-width="3"><rect x="126" y="178" width="52" height="40" rx="14" fill="#FFFFFF" fill-opacity=".07"/><rect x="182" y="178" width="52" height="40" rx="14" fill="#FFFFFF" fill-opacity=".07"/><path d="M178 192 Q180 188 182 192"/><path d="M126 190 L112 186"/><path d="M234 190 L248 186"/></g>
+    <path d="M160 296 C170 304 190 304 200 296" stroke="#3A2A22" stroke-width="0" fill="none"/>
+` : `    <path d="M118 168 C112 206 116 246 130 282 C120 278 108 250 106 214 C104 192 108 176 118 168 Z" fill="url(#${id}hair)"/>
     <path d="M242 168 C248 206 244 246 230 282 C240 278 252 250 254 214 C256 192 252 176 242 168 Z" fill="url(#${id}hair)"/>
     <path d="M114 190 C108 130 144 90 186 90 C228 90 258 124 248 182 C240 160 224 146 204 138 C186 152 156 162 134 170 C126 174 118 182 114 190 Z" fill="url(#${id}hair)"/>
     <path d="M146 116 C166 102 202 100 228 116" stroke="#6E4B37" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
     <path d="M132 142 C150 126 176 122 198 128" stroke="#6E4B37" stroke-width="1.6" fill="none" opacity=".45" stroke-linecap="round"/>
     <path d="M208 134 C226 140 238 152 244 166" stroke="#5C3D2C" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/>
+`}
   </g>
 </svg>`;
   }
@@ -174,7 +181,7 @@
     addStyle();
     const id = 'dz' + (++n);
     host.classList.add('dz-host');
-    host.innerHTML = svg(id, opts && opts.fit === 'cover' ? 'xMidYMax slice' : 'xMidYMax meet');
+    host.innerHTML = svg(id, opts && opts.fit === 'cover' ? 'xMidYMax slice' : 'xMidYMax meet', opts && opts.variant, opts && opts.label);
     const q = c => host.querySelector('.' + c);
     const E = {
       glow: q('dz-glow'), body: q('dz-body'), head: q('dz-head'),
