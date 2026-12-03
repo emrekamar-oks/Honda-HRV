@@ -754,7 +754,7 @@
       return { text: done.text.trim(), expression: done.expression || 'notr', tagged: done.tagged || done.text, timing: done.timing, streamed: true, closing: !!done.closing, ikna: done.ikna, sonuc: done.sonuc || '' };
     }
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const err = new Error(data.error || 'Bir hata oluştu'); err.status = res.status; throw err; }
+    if (!res.ok) { const err = new Error(data.error || 'Bir hata oluştu'); err.status = res.status; err.detail = data.detail || ''; throw err; }
     const text = (data.text || '').trim();
     if (!text) throw new Error('Boş yanıt');
     return { text, expression: data.expression || 'notr', tagged: data.tagged || text, timing: data.timing, streamed: false, closing: !!data.closing, ikna: data.ikna, sonuc: data.sonuc || '' };
@@ -804,7 +804,7 @@
       if (userBubble) userBubble.parentElement.remove();
       messages.pop();
       if (e.status === 401) { showStart('Erişim kodu hatalı.'); return false; }
-      addMsg('assistant', 'Bağlantıda bir sorun oldu, lütfen tekrar dene.');
+      addMsg('assistant', 'Bağlantıda bir sorun oldu, lütfen tekrar dene.' + (e.status ? ' (Sunucu ' + e.status + ': ' + (e.message || '') + (e.detail ? ' – ' + String(e.detail).slice(0, 160) : '') + ')' : ' (' + (e.message || 'ağ hatası') + ')'));
       if (!isSystem) $('text').value = userText;
       return false;
     } finally { setBusy(false); }

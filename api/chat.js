@@ -96,15 +96,17 @@ function readTags(text) {
 // Konuşma geçmişinden durum: önceki ikna seviyesi, danışman mesaj sayısı, kapanış olmuş mu.
 function readState(messages) {
   let level = 0, advisorTurns = 0, closed = false;
+  const raised = {};
   for (const m of messages) {
     if (!m || typeof m.content !== 'string') continue;
     if (m.role === 'assistant') {
       const t = readTags(m.content);
       if (t.ikna !== null) level = t.ikna;
+      if (t.itiraz && t.itiraz !== 'yok') raised[t.itiraz] = (raised[t.itiraz] || 0) + 1;
       if (t.sonuc) closed = true;
     } else if (m.role === 'user' && !m.content.startsWith('[')) advisorTurns++;
   }
-  return { level, advisorTurns, closed };
+  return { level, advisorTurns, closed, raised };
 }
 
 // Başlangıç işaretinden oturum planını çıkarır: "[Görüşme başladı] {...json...}"
@@ -141,8 +143,25 @@ Seni ne sertleştirir: ${p.sert}
 ${VEHICLE_FACTS}`;
 }
 
+// Kişiliğin 'sinir' kuralı: bazı itirazlar en fazla max kez açılır, sonra müşteri başka konuya geçer.
+function limitCount(st, plan) {
+  const lim = plan && PERSONAS[plan.persona] && PERSONAS[plan.persona].sinir;
+  if (!lim) return null;
+  const n = lim.kodlar.reduce((a, k) => a + ((st.raised && st.raised[k]) || 0), 0);
+  return { lim, n, over: n >= lim.max, pivoted: !!(st.raised && st.raised[lim.sonra]) };
+}
+function limitNote(st, plan) {
+  const c = limitCount(st, plan);
+  if (!c) return '';
+  const names = c.lim.kodlar.join(' ve ');
+  if (c.over && !c.pivoted) return ` ÖNEMLİ: ${names} itirazlarını bu görüşmede ${c.n} kez gündeme getirdin; bir daha açma. Danışmanın son cevabına kısaca tepki ver (yumuşa ya da "hı hı, tamam") ve hemen şunu söyle: bana arabayı anlatın, neden Toyota yerine bu Honda'yı almalıyım. İtiraz etiketin [itiraz:${c.lim.sonra}] olsun.`;
+  if (c.over) return ` ÖNEMLİ: ${names} itirazlarını artık açma (zaten ${c.n} kez açtın); kalan itirazlarına ya da ürün sorularına geç.`;
+  if (c.n === c.lim.max - 1) return ` Not: ${names} itirazlarını daha ${c.lim.max - c.n} kez gündeme getirebilirsin; sonra konuyu kapatacaksın.`;
+  return '';
+}
+
 // Her tur için sunucunun eklediği durum notu
-function stateNote(st, { firstTurn, buttonClose, timeUp, brochure }) {
+function stateNote(st, { firstTurn, buttonClose, timeUp, brochure, plan }) {
   const L = st.level, n = st.advisorTurns;
   if (brochure) {
     const sec = BROCHURE[brochure];
@@ -161,7 +180,8 @@ Yanıtın 1–2 cümle olsun. Etiketler: [ikna:N] [itiraz:yok] [sonuc:...].`;
   }
   const early = n < MIN_TURNS_TO_CLOSE ? ` Henüz erken: ${MIN_TURNS_TO_CLOSE} danışman mesajı dolmadan görüşmeyi kapatma ve [sonuc] etiketi yazma.` : '';
   const near = n >= MAX_ADVISOR_TURNS - 2 ? ' Görüşme süresi dolmak üzere; danışman somut adım önermezse sonraki turda kapanacaksın.' : '';
-  return `ŞU ANKİ DURUM: Mevcut ikna seviyen ${L}/3 (önceki yanıtının etiketi). Danışmanın şu ana kadarki mesaj sayısı ${n}/${MAX_ADVISOR_TURNS}.${early}${near} Danışmanın SON mesajına bakarak seviyeni belirle (en fazla +1 yükselebilir) ve yanıtını etiketlerle başlat.`;
+  const lim = limitNote(st, plan);
+  return `ŞU ANKİ DURUM: Mevcut ikna seviyen ${L}/3 (önceki yanıtının etiketi).${lim} Danışmanın şu ana kadarki mesaj sayısı ${n}/${MAX_ADVISOR_TURNS}.${early}${near} Danışmanın SON mesajına bakarak seviyeni belirle (en fazla +1 yükselebilir) ve yanıtını etiketlerle başlat.`;
 }
 
 // Sunucunun geçmişe yazdığı etiketli metin (danışmana gösterilmez; durumu taşır)
@@ -187,7 +207,9 @@ function finalize(raw, st, plan, { forcedClose, brochure }) {
   if (sonuc && earlyBlocked) sonuc = '';
   if (brochure) { ikna = st.level; sonuc = ''; } // broşür turunda danışman konuşmadı: seviye sabit, kapanış yok
   if (sonuc === 'kabul') ikna = 3;
-  const itiraz = p.kodlar.includes(t.itiraz) ? t.itiraz : 'yok';
+  let itiraz = p.kodlar.includes(t.itiraz) ? t.itiraz : 'yok';
+  const c = limitCount(st, plan);
+  if (c && c.over && c.lim.kodlar.includes(itiraz)) itiraz = c.pivoted ? 'yok' : c.lim.sonra; // sınır aşıldı: etiket de yeni konuya geçer
   const closing = !brochure && (!!sonuc || !!forcedClose);
   if (forcedClose && !sonuc) sonuc = ikna >= 3 ? 'kabul' : (ikna === 0 ? 'ret' : 'dusunecegim');
   return { clean: t.clean, ikna, itiraz, sonuc, closing, expression: faceFor(ikna, sonuc) };
@@ -357,7 +379,7 @@ module.exports = async function handler(req, res) {
       system: [
         { type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: planPrompt(plan), cache_control: { type: 'ephemeral' } },
-        { type: 'text', text: stateNote(st, { firstTurn, buttonClose, timeUp, brochure }) }
+        { type: 'text', text: stateNote(st, { firstTurn, buttonClose, timeUp, brochure, plan }) }
       ],
       // Son mesaja önbellek işareti: bir sonraki turda konuşma geçmişi yeniden işlenmez (ilk kelime daha erken gelir).
       messages: clean.map((m, i) => i === clean.length - 1
