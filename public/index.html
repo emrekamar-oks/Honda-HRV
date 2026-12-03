@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mülakat Provası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#081828; --card:#0E2238; --navy:#081828; --text:#F8F8F8; --muted:#B8B8B8;
+    --line:#24406A; --accent:#1878A8; --accent-soft:#12324F; --danger:#FC8400; --neon:#3CA8CC; --orange:#FC8400;
+    --ok:#3CC28A; --bad:#E5484D;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:linear-gradient(rgba(8,24,40,.55),rgba(8,24,40,.8)),url('images/genciz.png') center top / min(640px,100%) auto no-repeat,var(--bg);color:var(--text);font-family:'DM Sans',Arial,sans-serif;display:flex;flex-direction:column;min-height:100%}
+  header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--orange)}
+  header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px;color:var(--neon)}
+  header .sub{font-size:13px;color:#B9C7D8}
+  header .spacer{flex:1}
+  .chip{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .chip[aria-pressed="false"]{opacity:.55}
+  #timer{font-variant-numeric:tabular-nums;font-size:15px;min-width:52px;text-align:right}
+  main{flex:1;display:flex;justify-content:center;overflow:hidden}
+  .wrap{width:100%;max-width:1200px;display:flex;flex-direction:column;padding:0 16px}
+
+  /* Start screen */
+  #start{margin:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px;max-width:560px;width:100%}
+  #start h2{font-size:28px;margin:0 0 8px;color:var(--orange)}
+  #start p{color:var(--muted);line-height:1.5;margin:0 0 14px}
+  #start ul{margin:0 0 20px;padding-left:20px;color:var(--text);line-height:1.6}
+  label{font-size:14px;color:var(--muted);display:block;margin-bottom:6px}
+  select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:var(--bg);color:var(--text);margin-bottom:16px}
+  input[type=password],input[type=text]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:var(--bg);color:var(--text)}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:14px 22px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500;font-size:15px;padding:10px 16px}
+  .err{color:var(--danger);font-size:14px;min-height:20px;margin-top:8px}
+
+  /* Chat */
+  #chat{display:none;flex:1;flex-direction:row;gap:20px;min-height:0;padding-top:14px}
+  .deniz{width:360px;flex:none;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 30%,#163A5C 0%,#0E2238 70%);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:16px}
+  #avatar{flex:1;min-height:0;width:100%;padding-top:10px}
+  .deniz .tag{padding:12px 18px 16px;border-top:1px solid var(--line);background:rgba(8,24,40,.6)}
+  .deniz b{font-size:18px}
+  .deniz .state{font-size:13px;color:var(--muted)}
+  .chatMain{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+  #log{flex:1;overflow-y:auto;padding:20px 0;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:80%;padding:12px 16px;border-radius:16px;line-height:1.5;font-size:17px;white-space:pre-wrap}
+  .msg.ai{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px;box-shadow:inset 3px 0 0 var(--neon)}
+  .msg.me{background:var(--accent);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+  .who{font-size:12px;color:var(--muted);margin-bottom:3px}
+  .msg.me .who{color:#DCE7FC}
+  .typing{color:var(--muted);font-style:italic}
+  .bar{border-top:1px solid var(--line);padding:14px 0 18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+  .row{display:flex;gap:10px;align-items:center}
+  #mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:#fff;cursor:pointer;flex:none;display:grid;place-items:center}
+  #mic.on{background:var(--danger);animation:pulse 1.2s infinite}
+  #mic:disabled{opacity:.45;cursor:default}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(252,132,0,.5)}70%{box-shadow:0 0 0 14px rgba(252,132,0,0)}100%{box-shadow:0 0 0 0 rgba(252,132,0,0)}}
+  #text{flex:1;min-height:52px;max-height:140px;resize:none;padding:14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:var(--text)}
+  .hint{font-size:13px;color:var(--muted)}
+  .done{background:var(--accent-soft);border:1px solid var(--neon);color:var(--text);border-radius:12px;padding:12px 16px;font-size:15px;text-align:center}
+
+  /* Rapor */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:8px 0;align-self:stretch}
+  .panel h3{margin:0 0 12px;font-size:17px;color:var(--text)}
+  .panel h3.sec{margin-top:22px}
+  .panel .muted{color:var(--muted);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .stat .val{font-size:24px;font-weight:700;margin:4px 0;color:var(--text)}
+  .stat .note{font-size:12px;color:var(--muted);line-height:1.4}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .dot.g{background:var(--ok)} .dot.a{background:var(--orange)} .dot.r{background:var(--bad)} .dot.n{background:var(--muted)}
+  .talk{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:var(--line)}
+  .talk .me{background:var(--orange)} .talk .ai{background:var(--neon)}
+  .legend{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .lvl{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#081828;margin-left:6px}
+  .lvl.g{background:var(--ok)} .lvl.d{background:var(--neon)} .lvl.r{background:var(--orange)} .lvl.n{background:var(--line);color:var(--text)}
+  .comp{border-bottom:1px solid var(--line);padding:10px 0}
+  .comp:last-child{border-bottom:0}
+  .comp b{font-size:15px}
+  details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+  summary{cursor:pointer;font-weight:700;line-height:1.4;color:var(--text)}
+  .fb{margin-top:8px;line-height:1.5;font-size:15px}
+  .fb .lab{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:8px}
+  .stronger{border-left:3px solid var(--orange);padding:6px 10px;font-style:italic;background:rgba(252,132,0,.08);border-radius:6px;margin-top:4px}
+  ul.clean{margin:6px 0 0;padding-left:20px;line-height:1.6}
+  /* Raporu PDF olarak kaydetme (yazdırma görünümü) */
+  @media print{
+    header, .bar, .deniz, .chip, #timer, .btn{ display:none !important; }
+    html, body{ background:#fff !important; color:#000 !important; height:auto; }
+    body{ background-image:none !important; }
+    main, .wrap, #chat, .chatMain, #log{ display:block !important; overflow:visible !important; height:auto !important; max-width:none; padding:0; }
+    .msg, .panel, details, .stat, .done{ background:#fff !important; color:#000 !important; border-color:#bbb !important; box-shadow:none !important; break-inside:avoid; }
+    .msg.me{ background:#eef4fa !important; }
+    .who, .muted, .stat .note, .stat .lbl, .fb .lab{ color:#444 !important; }
+    summary, .panel h3, .stat .val, .comp b{ color:#000 !important; }
+    .stronger{ background:#fff4e8 !important; }
+  }
+  @media (max-width:860px){
+    #chat{flex-direction:column;gap:0;padding-top:8px}
+    .deniz{width:auto;flex-direction:row;align-items:flex-end;margin-bottom:0;border-radius:16px}
+    #avatar{flex:none;width:130px;height:175px;padding-top:4px}
+    .deniz .tag{border-top:0;background:none;align-self:center;padding:12px}
+  }
+  @media (max-width:600px){ .msg{max-width:92%;font-size:16px} header .sub{display:none} }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Mülakat Provası</h1>
+    <div class="sub">İK uzmanı Deniz ile 5 dakikalık deneme mülakatı</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="chip" id="soundBtn" aria-pressed="true" title="Deniz'in sesini aç/kapat">🔊 Ses</button>
+  <div id="timer">00:00</div>
+</header>
+
+<main><div class="wrap">
+
+  <section id="start">
+    <h2>Hazır mısın?</h2>
+    <p>Deniz sana gerçek bir mülakattaki gibi sorular soracak. Not yok, puan yok; sonunda sana kısa bir geri bildirim verecek.</p>
+    <ul>
+      <li>Mikrofon düğmesine bas, cevabını söyle, bitince tekrar bas.</li>
+      <li>İstersen yazarak da cevap verebilirsin.</li>
+      <li>Sessiz bir köşe ve Chrome tarayıcı en iyi sonucu verir.</li>
+    </ul>
+    <div>
+      <label for="scenario">Senaryo</label>
+      <select id="scenario">
+        <option value="genel">Genel İK mülakatı (öğrenci / stajyer)</option>
+        <option value="mumessil">İlaç mümessili (saha satış)</option>
+        <option value="pazarlama">Pazarlama uzmanı</option>
+      </select>
+    </div>
+    <div id="codeBox">
+      <label for="code">Erişim kodu</label>
+      <input id="code" type="password" autocomplete="off">
+    </div>
+    <div class="err" id="startErr"></div>
+    <button class="btn" id="startBtn">Mülakata başla</button>
+  </section>
+
+  <section id="chat">
+    <aside class="deniz">
+      <div id="avatar"></div>
+      <div class="tag"><b>Deniz</b><div class="state" id="denizState">İK uzmanı</div></div>
+    </aside>
+    <div class="chatMain">
+    <div id="log" aria-live="polite"></div>
+    <div class="bar">
+      <div class="row">
+        <button id="mic" title="Konuşmak için bas" aria-label="Mikrofon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+        </button>
+        <textarea id="text" placeholder="Cevabını yaz ya da mikrofona bas…"></textarea>
+        <button class="btn" id="sendBtn">Gönder</button>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <span class="hint" id="hint">Mikrofona bas, konuş, bitince tekrar bas.</span>
+        <span>
+          <button class="btn ghost" id="finishBtn">Bitir ve geri bildirim al</button>
+          <button class="btn ghost" id="restartBtn" style="display:none">Yeni mülakat</button>
+        </span>
+      </div>
+    </div>
+  </div>
+  </section>
+
+</div></main>
+
+<script src="avatar.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+    set(k,v){ try { localStorage.setItem(k,v); } catch {} }
+  };
+
+  // Senaryo → havuz (lib/pool.js ile aynı tutulur; Liderlik pilot dışıdır).
+  const SCENARIO_POOLS = {
+    genel: ['teamwork', 'initiative', 'adaptability', 'conflict', 'problemsolving', 'pressure'],
+    mumessil: ['conflict', 'pressure', 'adaptability', 'teamwork'],
+    pazarlama: ['problemsolving', 'initiative', 'teamwork', 'adaptability']
+  };
+
+  let messages = [];       // {role, content}
+  let busy = false, finished = false;
+  let soundOn = true, startedAt = 0, timerId = null;
+  let accessCode = store.get('mp_code') || '';
+  if (accessCode) $('code').value = accessCode;
+
+  // ---------- Ölçümler (konuşma metrikleri için) ----------
+  const M = { candMs: 0, aiMs: 0, thinks: [], cuts: 0, pauses: 0 };
+  let aiReadyAt = 0;        // Deniz'in cevabı bittiği an (ses bittiğinde ya da yazıldığında)
+  let ttsActive = false;    // Deniz şu an sesli konuşuyor mu (kendi takibimiz)
+  let answerPending = false; // Deniz'den yeni cevap geldi, adayın ilk hareketi bekleniyor
+  let listenStart = 0, lastResultAt = 0, pauseOpen = false;
+  let ignoreResults = false; // gönderimden sonra gelen eski tanıma sonuçlarını yok say
+  const now = () => Date.now();
+  const wordCount = t => t.trim().split(/\s+/).filter(Boolean).length;
+  const estMs = t => Math.max(1500, wordCount(t) / 2.6 * 1000); // ses kapalıyken tahmini konuşma süresi
+
+  // ---------- Ses: konuşma (TTS) ----------
+  // Sunucuda TTS_PROVIDER tanımlıysa Deniz'in sesi bulutta üretilir (her cihazda aynı ses).
+  // Tanımlı değilse ya da bulut sesi başarısız olursa tarayıcının Türkçe sesine düşer.
+  const avatar = window.DenizAvatar ? DenizAvatar.mount($('avatar'), { fit: 'cover', base: 'hafif_gulumseme' }) : null;
+  const setState = t => { $('denizState').textContent = t; };
+  let cloudVoice = '';       // '', 'elevenlabs' ya da 'google'
+  let audioEl = null;        // bulut sesini çalan tek <audio> (mobilde ilk tıklamada açılır)
+  let speakGen = 0;          // her yeni konuşma/iptal bir artırır; eski parçalar çalmaz
+  let currentDone = null;    // çalan parçayı bitmiş saymak için
+  let speechT0 = 0;          // sesin gerçekten başladığı an (konuşma oranı ölçümü)
+
+  let trVoice = null;
+  function pickVoice(){
+    if (!('speechSynthesis' in window)) return;
+    const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang));
+    trVoice = vs.find(v => /natural/i.test(v.name)) || vs.find(v => /google/i.test(v.name)) || vs.find(v => !v.localService) || vs[0] || null;
+  }
+  if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+  function speechStarted(){ setListen(false); dbgAudio(); if (!speechT0) speechT0 = now(); ttsActive = true; if (avatar) avatar.setWaiting(false); setState('konuşuyor…'); }
+  function speechEnded(){
+    if (speechT0) { M.aiMs += now() - speechT0; speechT0 = 0; }
+    ttsActive = false; aiReadyAt = now();
+    if (avatar) avatar.stop();
+    setState('İK uzmanı');
+  }
+  function stopSpeaking(){
+    const wasActive = ttsActive || speechT0;
+    speakGen++;
+    if (currentDone) currentDone(true);
+    if (audioEl) { try { audioEl.pause(); } catch {} }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (wasActive) speechEnded();
+  }
+
+  // Konuşma: metin parça parça gelir (akış) ya da tek seferde; her iki durumda da startSpeech kullanılır.
+  // Bulut seste ilk parça ilk cümledir (≥20 karakter), sonraki parçalar ~200 karakterlik cümle gruplarıdır.
+  function startSpeech(){
+    stopSpeaking();
+    const gen = speakGen;
+    const useCloud = soundOn && cloudVoice && audioEl;
+    const q = useCloud ? createQueue(gen) : null;
+    let buf = '', count = 0;
+    function flush(force){
+      for (;;){
+        const min = count === 0 ? 20 : 200;
+        const re = /[.!?…]+["'”)\]]*\s+/g; let m, cut = -1;
+        while ((m = re.exec(buf))) { const end = m.index + m[0].length; if (end >= min) { cut = end; break; } }
+        if (cut < 0) break;
+        q.push(buf.slice(0, cut).trim()); count++; buf = buf.slice(cut);
+      }
+      if (force && buf.trim()) { q.push(buf.trim()); count++; buf = ''; }
+    }
+    return {
+      feed(t){ if (q && gen === speakGen) { buf += t; flush(false); } },
+      end(finalText){
+        if (gen !== speakGen) return;
+        if (!soundOn) { M.aiMs += estMs(finalText); aiReadyAt = now(); return; }
+        if (q) { flush(true); q.close(); } else speakBrowser(finalText, gen);
+      }
+    };
+  }
+  function speak(text){ const sp = startSpeech(); sp.feed(text + ' '); sp.end(text); }
+
+  function speakBrowser(text, gen){
+    if (!('speechSynthesis' in window)) { M.aiMs += estMs(text); speechEnded(); return; }
+    ttsActive = true;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice; u.rate = 1.02;
+    u.onstart = () => { if (gen !== speakGen) return; speechStarted(); if (avatar) avatar.setFlap(true); };
+    u.onend = u.onerror = () => { if (gen !== speakGen) return; speechEnded(); };
+    speechSynthesis.speak(u);
+  }
+
+  async function fetchAudio(text, prev){
+    const t0 = performance.now();
+    const res = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-code': accessCode },
+      body: JSON.stringify({ text, prev: prev || '' })
+    });
+    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || ('TTS ' + res.status)); }
+    const blob = await res.blob();
+    dbgTts(performance.now() - t0);
+    return blob;
+  }
+  function playBlob(blob, gen){
+    return new Promise(resolve => {
+      const url = URL.createObjectURL(blob);
+      let env = null, settled = false;
+      if (window.DenizAvatar) DenizAvatar.envelope(blob).then(e => { env = e; }).catch(() => {});
+      const done = ok => {
+        if (settled) return; settled = true;
+        audioEl.onended = audioEl.onerror = null; currentDone = null;
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        resolve(ok);
+      };
+      currentDone = done;
+      audioEl.onended = () => done(true);
+      audioEl.onerror = () => done(false);
+      audioEl.src = url;
+      audioEl.play().then(() => {
+        if (gen !== speakGen) { audioEl.pause(); return done(true); }
+        speechStarted();
+        if (avatar) avatar.follow(audioEl, () => env);
+      }).catch(() => done(false));
+    });
+  }
+  // Ses parçası kuyruğu: parçalar geldikçe seslendirme istenir (paralel), sırayla çalınır.
+  // Bulut sesi hata verirse kalan metin tarayıcı sesiyle okunur.
+  function createQueue(gen){
+    const items = [], fallback = [];
+    let closed = false, running = false, fell = false;
+    ttsActive = true;
+    if (avatar) avatar.setWaiting(true);
+    setState('hazırlanıyor…');
+    function flushFallback(){
+      const t = fallback.splice(0).join(' ').trim();
+      if (avatar) avatar.stop();
+      setState('İK uzmanı');
+      if (t) speakBrowser(t, gen); else speechEnded();
+    }
+    async function run(){
+      if (running) return; running = true;
+      while (gen === speakGen){
+        const it = items.shift();
+        if (!it) { running = false; if (closed && !fell) speechEnded(); return; }
+        let blob = null;
+        try { blob = await it.p; } catch (e) { console.warn('Bulut sesi alınamadı, tarayıcı sesine geçiliyor:', e.message); }
+        if (gen !== speakGen) break;
+        const ok = blob ? await playBlob(blob, gen) : false;
+        if (gen !== speakGen) break;
+        if (!ok) {
+          fell = true; fallback.push(it.text, ...items.splice(0).map(x => x.text));
+          running = false; if (closed) flushFallback(); return;
+        }
+      }
+      running = false;
+    }
+    return {
+      push(text){
+        if (gen !== speakGen || !text) return;
+        if (fell) { fallback.push(text); return; }
+        const prev = items.length ? items[items.length - 1].text : '';
+        const p = fetchAudio(text, prev); p.catch(() => {});
+        items.push({ text, p });
+        run();
+      },
+      close(){ closed = true; if (fell) flushFallback(); else run(); }
+    };
+  }
+  async function loadVoiceConfig(){
+    try {
+      const r = await fetch('/api/tts?action=config', { headers: { 'x-access-code': accessCode } });
+      if (r.ok) {
+        const d = await r.json(); cloudVoice = d.provider || '';
+        cloudStt = d.stt === 'google' && (d.sttMode === 'all' || IS_IOS || (d.sttMode === 'mobile' && IS_MOBILE));
+        if (cloudStt && !SR) { $('mic').disabled = false; $('hint').textContent = 'Mikrofona bas, konuş, bitince tekrar bas.'; }
+      }
+    } catch {}
+  }
+  // Mobil tarayıcılar sesi ancak bir dokunuşla açar: başlat tıklamasında kısa bir sessizlik çal.
+  function silentWav(){
+    const n = 800, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  function unlockAudio(){
+    try { audioEl = new Audio(); audioEl.preload = 'auto'; audioEl.src = silentWav(); audioEl.play().catch(() => {}); } catch { audioEl = null; }
+    if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+  }
+
+  $('soundBtn').onclick = () => {
+    soundOn = !soundOn;
+    $('soundBtn').setAttribute('aria-pressed', soundOn);
+    $('soundBtn').textContent = soundOn ? '🔊 Ses' : '🔇 Ses';
+    if (!soundOn) stopSpeaking();
+  };
+
+  // ---------- Ses: dinleme (STT) ----------
+  // Telefonlarda aynı tanıma nesnesini yeniden başlatmak sessizce başarısız olabiliyor (düğme turuncu ama mikrofon kapalı).
+  // Bu yüzden her başlatmada yeni bir nesne kurulur, eskisi kapatılır; açılmazsa bir kez daha denenir, olmazsa kullanıcıya söylenir.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  let rec = null, recGen = 0, recStarted = false, startWatch = 0, startTries = 0;
+  let listening = false, baseText = '';
+  if (!SR){
+    $('mic').disabled = true;
+    $('hint').textContent = 'Bu tarayıcı sesli girişi desteklemiyor; yazarak cevap verebilirsin (en iyi deneyim: Chrome).';
+  }
+  function dropRec(){
+    const old = rec; rec = null;
+    if (!old) return;
+    old.onstart = old.onresult = old.onerror = old.onend = null;
+    try { old.abort(); } catch {}
+  }
+  function micFailed(msg){
+    clearTimeout(startWatch);
+    if (listenMode === 'cloud') cloudRecStop();
+    listening = false; setListen(false);
+    if (listenStart) { M.candMs += now() - listenStart; listenStart = 0; }
+    dropRec();
+    $('mic').classList.remove('on');
+    $('hint').textContent = msg;
+  }
+  function startRec(){
+    dropRec();
+    const gen = ++recGen;
+    recStarted = false;
+    const r = new SR();
+    r.lang = 'tr-TR';
+    r.continuous = !IS_MOBILE;   // telefonda sürekli mod güvenilmez: her duraksamada kapanır, biz yeniden açarız
+    r.interimResults = true;
+    r.onstart = () => {
+      if (gen !== recGen) return;
+      recStarted = true; startTries = 0; clearTimeout(startWatch);
+      $('hint').textContent = 'Dinliyorum… bitince mikrofona tekrar bas.';
+    };
+    r.onresult = e => {
+      if (gen !== recGen || ignoreResults) return;
+      // Metni her seferinde bu oturumun tüm sonuçlarından yeniden kur; aynı sonuç iki kez eklenmez.
+      let spoken = '';
+      for (let i = 0; i < e.results.length; i++) spoken += e.results[i][0].transcript + ' ';
+      $('text').value = (baseText + spoken).trim();
+      lastResultAt = now(); pauseOpen = false;
+    };
+    r.onerror = e => {
+      if (gen !== recGen) return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') micFailed('Mikrofon izni verilmedi; tarayıcı ayarlarından izin verip tekrar dene ya da yazarak cevap ver.');
+      else if (e.error === 'audio-capture') micFailed('Mikrofon şu an kullanılamıyor (başka bir uygulama kullanıyor olabilir). Tekrar bas ya da yazarak cevap ver.');
+      else if (e.error === 'network') micFailed('Ses tanıma için internet bağlantısı gerekiyor; tekrar bas ya da yazarak cevap ver.');
+      // no-speech ve aborted: onend yeniden açar
+    };
+    r.onend = () => {
+      if (gen !== recGen) return;
+      if (listening){ // kullanıcı durdurmadan kapandıysa (sessizlik, telefonda her cümle sonu) yeni nesneyle devam et
+        baseText = $('text').value ? $('text').value + ' ' : '';
+        setTimeout(() => { if (listening && gen === recGen) startRec(); }, 200);
+      }
+    };
+    rec = r;
+    try { r.start(); }
+    catch { setTimeout(() => { if (listening && gen === recGen) { try { r.start(); } catch { retryOrFail(gen); } } }, 400); }
+    // Bekçi: mikrofon gerçekten açılmadıysa bir kez daha dene, olmazsa kullanıcıya söyle
+    clearTimeout(startWatch);
+    startWatch = setTimeout(() => { if (listening && gen === recGen && !recStarted) retryOrFail(gen); }, 2500);
+  }
+  function retryOrFail(gen){
+    if (gen !== recGen || !listening) return;
+    if (startTries < 1) { startTries++; startRec(); }
+    else { startTries = 0; micFailed('Mikrofon açılamadı. Tekrar basmayı dene; olmazsa sayfayı yenile ya da yazarak cevap ver.'); }
+  }
+  // Uzun duraksama: dinlerken 3 saniyeden uzun sonuçsuz kalma
+  setInterval(() => {
+    if (!listening || !lastResultAt || pauseOpen) return;
+    if (now() - lastResultAt > 3000){ pauseOpen = true; M.pauses++; }
+  }, 500);
+
+  // Adayın ilk hareketi: düşünme süresini ya da sözünü kesmeyi kaydet
+  function noteCandidateStart(fromMic){
+    if (!answerPending) return;
+    answerPending = false;
+    if (soundOn && ttsActive) { if (fromMic) M.cuts++; return; } // yalnızca mikrofonla araya girmeler kesme sayılır
+    if (aiReadyAt) M.thinks.push((now() - aiReadyAt) / 1000);
+  }
+  // ---------- Bulut ses tanıma (iPhone ve ses tanıması olmayan tarayıcılar) ----------
+  // Ses kaydedilir (16 kHz ham PCM), mikrofon kapanınca /api/stt ile yazıya çevrilir ve gönderilir.
+  const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  let cloudStt = false, listenMode = 'browser';
+  const CR = { stream: null, ctx: null, src: null, node: null, chunks: [], rate: 48000, on: false, voice: false, timer: 0, t0: 0 };
+  function cloudRecStop(){
+    clearInterval(CR.timer); CR.on = false;
+    try { if (CR.src) CR.src.disconnect(); if (CR.node) CR.node.disconnect(); } catch {}
+    CR.src = CR.node = null;
+    if (CR.stream) { CR.stream.getTracks().forEach(t => { try { t.stop(); } catch {} }); CR.stream = null; } // mikrofonu bırak (iPhone'da ses hoparlöre döner)
+    if (CR.ctx && CR.ctx.state === 'running') CR.ctx.suspend().catch(() => {});
+  }
+  async function cloudRecStart(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return micFailed('Bu tarayıcı mikrofon kaydını desteklemiyor; yazarak cevap verebilirsin.');
+    try {
+      CR.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    } catch (e) {
+      return micFailed(e && e.name === 'NotAllowedError' ? 'Mikrofon izni verilmedi; Ayarlar > Safari > Mikrofon\'dan izin verip tekrar dene ya da yazarak cevap ver.' : 'Mikrofon açılamadı; tekrar bas ya da yazarak cevap ver.');
+    }
+    if (!listening) { cloudRecStop(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    try { if (!CR.ctx) CR.ctx = new AC(); if (CR.ctx.state !== 'running') await CR.ctx.resume(); }
+    catch { return micFailed('Ses kaydı başlatılamadı; tekrar bas ya da yazarak cevap ver.'); }
+    CR.rate = CR.ctx.sampleRate; CR.chunks = []; CR.voice = false;
+    CR.src = CR.ctx.createMediaStreamSource(CR.stream);
+    CR.node = CR.ctx.createScriptProcessor(4096, 1, 1);
+    CR.node.onaudioprocess = e => {
+      if (!CR.on) return;
+      const d = e.inputBuffer.getChannelData(0);
+      CR.chunks.push(new Float32Array(d));
+      let sum = 0; for (let i = 0; i < d.length; i += 8) sum += d[i] * d[i];
+      if (Math.sqrt(sum / (d.length / 8)) > 0.015) { CR.voice = true; lastResultAt = now(); pauseOpen = false; } // duraksama ölçümü için
+    };
+    CR.src.connect(CR.node); CR.node.connect(CR.ctx.destination);
+    CR.on = true; CR.t0 = now();
+    $('hint').textContent = 'Dinliyorum… bitince mikrofona tekrar bas.';
+    CR.timer = setInterval(() => {
+      const sec = Math.floor((now() - CR.t0) / 1000);
+      if (listening) $('hint').textContent = 'Dinliyorum… ' + sec + ' sn · bitince mikrofona tekrar bas.';
+      if (sec >= 170 && listening) stopListening(true); // çok uzun kayıtları kendiliğinden bitir
+    }, 500);
+  }
+  // Kayıt → 16 kHz, 16 bit; ≤55 sn'lik parçalar halinde yazıya çevir
+  function toPcm16(chunks, rate){
+    let n = 0; chunks.forEach(c => n += c.length);
+    const ratio = rate / 16000, outLen = Math.floor(n / ratio), out = new Int16Array(outLen);
+    const all = new Float32Array(n); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+    for (let i = 0; i < outLen; i++) {
+      const a = Math.floor(i * ratio), b = Math.min(n, Math.floor((i + 1) * ratio));
+      let s = 0; for (let j = a; j < b; j++) s += all[j];
+      const v = b > a ? s / (b - a) : all[a] || 0;
+      out[i] = Math.max(-32768, Math.min(32767, Math.round(v * 32767)));
+    }
+    return out;
+  }
+  function b64(int16){
+    const bytes = new Uint8Array(int16.buffer, int16.byteOffset, int16.byteLength);
+    let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  async function transcribe(pcm){
+    const seg = 16000 * 55, parts = [];
+    for (let i = 0; i < pcm.length; i += seg) parts.push(pcm.subarray(i, i + seg));
+    const texts = await Promise.all(parts.map(async part => {
+      const r = await fetch('/api/stt', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-access-code': accessCode },
+        body: JSON.stringify({ audio: b64(part) })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || ('STT ' + r.status));
+      return d.text || '';
+    }));
+    return texts.join(' ').replace(/\s+/g, ' ').trim();
+  }
+  async function cloudRecFinish(send){
+    const chunks = CR.chunks, rate = CR.rate, voice = CR.voice;
+    CR.chunks = [];
+    cloudRecStop();
+    if (!send) return;
+    if (!chunks.length || !voice) { $('hint').textContent = 'Sesin duyulmadı; mikrofona basıp tekrar konuş.'; return; }
+    setBusy(true);
+    $('hint').textContent = 'Yazıya çevriliyor…';
+    try {
+      const text = await transcribe(toPcm16(chunks, rate));
+      setBusy(false);
+      if (!text) { $('hint').textContent = 'Söylediğin anlaşılamadı; tekrar dene ya da yaz.'; return; }
+      $('text').value = (baseText + text).trim();
+      $('hint').textContent = 'Mikrofona bas, konuş, bitince tekrar bas.';
+      sendText(true);
+    } catch (e) {
+      setBusy(false);
+      $('hint').textContent = 'Yazıya çevrilemedi (' + e.message + '). Tekrar dene ya da yazarak cevap ver.';
+    }
+  }
+
+  function startListening(){
+    if ((!SR && !cloudStt) || busy || finished) return;
+    noteCandidateStart(true);
+    stopSpeaking();
+    if (IS_MOBILE && audioEl) { try { audioEl.removeAttribute('src'); audioEl.load(); } catch {} } // ses oturumunu bırak
+    ignoreResults = false;
+    baseText = $('text').value ? $('text').value + ' ' : '';
+    listening = true; listenStart = now(); lastResultAt = 0; pauseOpen = false; startTries = 0;
+    setListen(true);
+    $('mic').classList.add('on');
+    $('hint').textContent = 'Mikrofon açılıyor…';
+    listenMode = cloudStt ? 'cloud' : 'browser';
+    if (listenMode === 'cloud') { cloudRecStart(); return; }
+    // Telefonda Deniz'in sesi yeni durduysa mikrofona geçmeden kısa bekle
+    if (IS_MOBILE) setTimeout(() => { if (listening) startRec(); }, 250); else startRec();
+  }
+  function stopListening(send){
+    if (!SR && !cloudStt) return;
+    clearTimeout(startWatch);
+    if (listenMode === 'cloud') {
+      listening = false; setListen(false);
+      if (listenStart) { M.candMs += now() - listenStart; listenStart = 0; }
+      $('mic').classList.remove('on');
+      cloudRecFinish(send);
+      return;
+    }
+    listening = false;
+    setListen(false);
+    if (listenStart) { M.candMs += now() - listenStart; listenStart = 0; }
+    const r = rec;
+    if (r) { try { r.stop(); } catch {} }   // stop: son sonuçlar gelsin (abort değil)
+    $('mic').classList.remove('on');
+    $('hint').textContent = 'Mikrofona bas, konuş, bitince tekrar bas.';
+    if (send) setTimeout(() => { sendText(true); if (rec === r) dropRec(); }, IS_MOBILE ? 700 : 400); // son sonuçların gelmesi için kısa bekleme
+    else setTimeout(() => { if (rec === r) dropRec(); }, 700);
+  }
+  $('mic').onclick = () => listening ? stopListening(true) : startListening();
+
+  // ---------- Sohbet ----------
+  function addMsg(role, text){
+    const div = document.createElement('div');
+    div.className = 'msg ' + (role === 'assistant' ? 'ai' : 'me');
+    const who = document.createElement('div');
+    who.className = 'who'; who.textContent = role === 'assistant' ? 'Deniz' : 'Sen';
+    const body = document.createElement('div'); body.textContent = text;
+    div.append(who, body);
+    $('log').appendChild(div);
+    $('log').scrollTop = $('log').scrollHeight;
+    return body;
+  }
+  function setBusy(b){
+    busy = b;
+    $('sendBtn').disabled = b || finished;
+    $('mic').disabled = b || finished || !(SR || cloudStt);
+    $('finishBtn').disabled = b || finished;
+  }
+
+  // Sohbet isteği: sunucu akış destekliyorsa NDJSON satırları gelir ({type:'expression'|'delta'|'done'|'error'}).
+  async function callApi(onEvent){
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-code': accessCode },
+      body: JSON.stringify({ messages, stream: true })
+    });
+    const ctype = res.headers.get('content-type') || '';
+    if (res.ok && /ndjson/.test(ctype) && res.body && res.body.getReader){
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      let buf = '', done = null;
+      for (;;){
+        const { value, done: end } = await reader.read();
+        if (end) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0){
+          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          if (!line) continue;
+          let ev; try { ev = JSON.parse(line); } catch { continue; }
+          if (ev.type === 'error') throw new Error(ev.error || 'Bağlantı kesildi');
+          if (ev.type === 'done') done = ev; else onEvent(ev);
+        }
+      }
+      if (buf.trim()) { try { const ev = JSON.parse(buf.trim()); if (ev.type === 'done') done = ev; } catch {} }
+      if (!done || !done.text) throw new Error('Yanıt yarım kaldı');
+      return { text: done.text.trim(), expression: done.expression || 'notr', tagged: done.tagged || done.text, timing: done.timing, streamed: true, closing: !!done.closing };
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const err = new Error(data.error || 'Bir hata oluştu'); err.status = res.status; throw err; }
+    const text = (data.text || '').trim();
+    if (!text) throw new Error('Boş yanıt');
+    return { text, expression: data.expression || 'notr', tagged: data.tagged || text, timing: data.timing, streamed: false, closing: !!data.closing };
+  }
+
+  async function turn(userText, isSystem){
+    messages.push({ role: 'user', content: userText });
+    const userBubble = isSystem ? null : addMsg('user', userText);
+    setBusy(true);
+    const ph = addMsg('assistant', 'Deniz düşünüyor…'); ph.classList.add('typing');
+    const slow = setTimeout(() => {
+      if (ph.classList.contains('typing')) ph.textContent = 'Deniz düşünüyor… biraz uzun sürdü, lütfen bekle.';
+    }, 20000);
+    const dr = dbgStart();
+    let sp = null, shown = '';
+    try {
+      const out = await callApi(ev => {
+        if (ev.type === 'delta') {
+          if (!sp) {
+            dr.first = performance.now();
+            clearTimeout(slow); ph.classList.remove('typing'); ph.textContent = '';
+            sp = startSpeech();
+          }
+          shown += ev.text; ph.textContent = shown;
+          $('log').scrollTop = $('log').scrollHeight;
+          sp.feed(ev.text);
+        }
+      });
+      clearTimeout(slow);
+      dr.done = performance.now(); if (!dr.first) dr.first = dr.done;
+      dr.server = out.timing || null; dr.streamed = out.streamed;
+      const reply = out.text;
+      ph.classList.remove('typing'); ph.textContent = reply;
+      messages.push({ role: 'assistant', content: out.tagged }); // etiketli hâli: model ifade etiketini sürdürsün
+      if (sp) sp.end(reply); else speak(reply);
+      answerPending = !isSystem;
+      // Doğal bitiş: Deniz "sormak istediğin bir şey var mı?" sorusunun ardından geri bildirimi verdi → oturumu kapat.
+      if (out.closing && !isSystem) setTimeout(endSession, 0);
+      return true;
+    } catch (e) {
+      clearTimeout(slow);
+      stopSpeaking();
+      ph.parentElement.remove();
+      if (userBubble) userBubble.parentElement.remove();
+      messages.pop();
+      if (e.status === 401) { showStart('Erişim kodu hatalı.'); return false; }
+      addMsg('assistant', 'Bağlantıda bir sorun oldu, lütfen tekrar dene.');
+      if (!isSystem) $('text').value = userText;
+      return false;
+    } finally { setBusy(false); }
+  }
+
+  // ---------- Ölçüm paneli (adresin sonuna ?debug=1 ekleyince görünür) ----------
+  const DEBUG = /[?&]debug=1/.test(location.search);
+  const dbgTurns = [];
+  let dbgCur = null;
+  function dbgStart(){ dbgCur = { start: performance.now(), first: 0, done: 0, audio: 0, tts: [] }; dbgTurns.push(dbgCur); return dbgCur; }
+  function dbgTts(ms){ if (dbgCur) dbgCur.tts.push(ms); }
+  function dbgAudio(){ if (dbgCur && !dbgCur.audio) dbgCur.audio = performance.now(); }
+  if (DEBUG){
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;right:10px;top:76px;pointer-events:none;opacity:.92;z-index:99;background:rgba(0,0,0,.82);color:#9fe;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border-radius:10px;border:1px solid #3CA8CC;max-width:360px;white-space:pre';
+    document.body.appendChild(box);
+    const sec = ms => ms ? (ms / 1000).toFixed(2) + ' sn' : '—';
+    const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+    setInterval(() => {
+      const rows = dbgTurns.filter(t => t.done);
+      const last = rows[rows.length - 1];
+      const firstW = rows.map(t => t.first - t.start), doneW = rows.map(t => t.done - t.start);
+      const audioW = rows.filter(t => t.audio).map(t => t.audio - t.start);
+      const ttsAll = rows.flatMap(t => t.tts);
+      const sv = last && last.server ? (last.server.ttft !== undefined ? 'ilk kelime ' + sec(last.server.ttft) + ', ' : '') + 'model ' + sec(last.server.model) : '—';
+      box.textContent =
+        'ÖLÇÜM (son cevap · ortalama, ' + rows.length + ' cevap)\n' +
+        'Akış          : ' + (last ? (last.streamed ? 'açık' : 'kapalı') : '—') + '\n' +
+        'İlk kelime    : ' + sec(last && last.first - last.start) + ' · ' + sec(avg(firstW)) + '\n' +
+        'Cevap tamam   : ' + sec(last && last.done - last.start) + ' · ' + sec(avg(doneW)) + '\n' +
+        'Ses başladı   : ' + sec(last && last.audio && last.audio - last.start) + ' · ' + sec(avg(audioW)) + '\n' +
+        'Ses parçası   : ' + (last && last.tts.length ? last.tts.map(sec).join(', ') : '—') + ' · ' + sec(avg(ttsAll)) + '\n' +
+        'Sunucu (Claude): ' + sv + '\n' +
+        'Model         : ' + (last && last.server && last.server.modelId ? last.server.modelId : '—') + '\n' +
+        'Girdi token   : ' + (last && last.server && last.server.inTok ? last.server.inTok + ' (önbellekten ' + (last.server.cacheRead || 0) + ', yeni yazılan ' + (last.server.cacheWrite || 0) + ')' : '—') + (last && last.server && last.server.retried ? ' · TEKRAR DENENDİ' : '') + '\n' +
+        'Ses servisi   : ' + (cloudVoice || 'tarayıcı') + '\n' +
+        'Avatar FPS    : ' + (avatar && avatar.fps ? avatar.fps.toFixed(0) : '—');
+    }, 500);
+  }
+
+  // Avatarın dinleme duruşu: mikrofon açıkken ya da aday yazarken
+  let typingTimer = 0;
+  function setListen(on){ clearTimeout(typingTimer); if (avatar && avatar.setListening) avatar.setListening(on); }
+  $('text').addEventListener('input', () => {
+    if (busy || finished) return;
+    setListen(true);
+    if (!listening) typingTimer = setTimeout(() => { if (avatar) avatar.setListening(false); }, 2500);
+  });
+
+  function sendText(fromMic){
+    const t = $('text').value.trim();
+    if (!t || busy || finished) return;
+    ignoreResults = true;
+    setListen(false);
+    noteCandidateStart(!!fromMic);
+    $('text').value = ''; baseText = '';
+    turn(t, false);
+  }
+  $('sendBtn').onclick = () => { if (listening) stopListening(false); sendText(false); };
+  $('text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendText(false); } });
+
+  $('finishBtn').onclick = async () => {
+    if (busy || finished) return;
+    if (listening) stopListening(false);
+    const pending = $('text').value.trim();
+    if (pending) { ignoreResults = true; $('text').value = ''; await turn(pending, false); }
+    const ok = await turn('[Aday mülakatı bitirmek istiyor. Şimdi o ana kadarki konuşmaya göre geri bildirimini ver.]', true);
+    if (ok) endSession();
+  };
+
+  function endSession(){
+    finished = true; setBusy(false);
+    clearInterval(timerId);
+    const d = document.createElement('div'); d.className = 'done';
+    d.textContent = 'Mülakat bitti. Katıldığın için teşekkürler!';
+    $('log').appendChild(d);
+    $('finishBtn').style.display = 'none'; $('restartBtn').style.display = '';
+    renderInsights();
+    const wait = document.createElement('div'); wait.className = 'panel muted'; wait.textContent = 'Cevap cevap geri bildirim hazırlanıyor…';
+    $('log').appendChild(wait); $('log').scrollTop = $('log').scrollHeight;
+    const loadReport = () => {
+      wait.textContent = 'Cevap cevap geri bildirim hazırlanıyor…';
+      fetchReport().then(r => { wait.remove(); renderReport(r); })
+        .catch(e => {
+          wait.textContent = 'Cevap bazlı geri bildirim hazırlanamadı (' + (e.message || 'bilinmeyen hata') + '). ';
+          const btn = el('button', 'btn ghost', 'Yeniden dene');
+          btn.onclick = loadReport;
+          wait.appendChild(btn);
+        });
+    };
+    loadReport();
+  }
+  $('restartBtn').onclick = () => location.reload();
+
+  // ---------- Metrikler ----------
+  function computeMetrics(){
+    const userText = messages.filter(m => m.role === 'user' && !m.content.startsWith('['))
+      .map(m => m.content).join(' ');
+    const tokens = userText.toLocaleLowerCase('tr-TR').split(/[^a-zçğıöşü0-9]+/).filter(Boolean);
+    const words = tokens.length;
+    const count = list => tokens.filter(t => list.includes(t)).length;
+    let bigram = 0;
+    for (let i = 0; i < tokens.length - 1; i++) if (tokens[i] === 'bilmiyorum' && tokens[i+1] === 'ama') bigram++;
+    const fillers = count(['şey','yani','ııı','ıı','işte','hani','eee','hmm','hımm']);
+    const hedges = count(['galiba','sanırım','herhalde','belki','aslında']) + bigram;
+    const I = count(['ben','bana','beni','benim','benden']);
+    const We = count(['biz','bize','bizi','bizim','bizden']);
+    const total = M.candMs + M.aiMs;
+    const avg = M.thinks.length ? M.thinks.reduce((a,b)=>a+b,0) / M.thinks.length : null;
+    const max = M.thinks.length ? Math.max(...M.thinks) : null;
+    return {
+      words,
+      fillers, fillersPer100: words ? fillers / words * 100 : 0,
+      hedges, hedgesPer100: words ? hedges / words * 100 : 0,
+      I, We, ownership: (I + We) ? I / (I + We) * 100 : null,
+      candPct: total ? M.candMs / total * 100 : null,
+      thinkAvg: avg, thinkMax: max,
+      cuts: M.cuts, pauses: M.pauses
+    };
+  }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  function statusBy(v, good, mid){ // good/mid: eşik fonksiyonları; v null ise nötr
+    if (v === null || v === undefined) return 'n';
+    if (good(v)) return 'g';
+    if (mid(v)) return 'a';
+    return 'r';
+  }
+  function statCard(label, value, note, status){
+    const c = el('div', 'stat');
+    c.append(el('div', 'lbl', label));
+    const v = el('div', 'val'); v.append(el('span', 'dot ' + status), document.createTextNode(value));
+    c.append(v, el('div', 'note', note));
+    return c;
+  }
+  // Konuşma tarzı: yalnızca metinden ölçülen göstergeler (süre/sessizlik ölçümleri çevrim içi ortamda güvenilir olmadığı için gösterilmez)
+  function renderInsights(){
+    const m = computeMetrics();
+    const box = el('div', 'panel');
+    box.append(el('h3', '', 'Konuşma tarzı'));
+    box.append(el('div', 'muted', 'Cevaplarındaki kelimelere göre ne kadar net ve emin konuştuğun.'));
+    const grid = el('div', 'grid');
+    grid.style.marginTop = '12px';
+    grid.append(statCard('Kaçamak ifadeler', m.hedgesPer100.toFixed(1) + ' / 100', m.hedges + ' adet ("galiba", "sanırım" vb.) · 2 altı emin duyulur',
+      statusBy(m.words ? m.hedgesPer100 : null, v => v < 2, v => v < 4)));
+    grid.append(statCard('Dolgu kelimeler', m.fillersPer100.toFixed(1) + ' / 100', m.fillers + ' adet ("şey", "yani" vb.) · 3 altı temiz duyulur',
+      statusBy(m.words ? m.fillersPer100 : null, v => v < 3, v => v < 6)));
+    grid.append(statCard('Ben / biz', m.ownership === null ? '—' : Math.round(m.ownership) + '% ben', m.I + ' "ben" · ' + m.We + ' "biz" · kendi katkını anlatıyor musun',
+      statusBy(m.ownership, v => v >= 80, v => v >= 60)));
+    box.append(grid);
+    $('log').appendChild(box); $('log').scrollTop = $('log').scrollHeight;
+  }
+
+  // Her mülakatta işe yarayacak genel rehber (kariyer merkezlerinin önerilerinden derlendi; teknik adlar kullanılmaz)
+  function guideBlock(){
+    const d = document.createElement('details');
+    d.className = 'guide';
+    d.append(el('summary', '', 'Her mülakatta işine yarayacak rehber'));
+    const sec = (title, items, ordered) => {
+      const w = el('div', 'fb'); w.append(el('span', 'lab', title));
+      const l = el(ordered ? 'ol' : 'ul', 'clean'); items.forEach(x => l.append(el('li', '', x))); w.append(l); d.append(w);
+    };
+    sec('Bir örnek anlatırken', [
+      'Durum: nerede, ne zaman, ne oldu? Bir iki cümleyle kısa tut.',
+      'Görevin: senden beklenen neydi?',
+      'Aksiyonun: senin yaptıkların, "ben" diliyle. Anlatımın en büyük kısmı burası olsun.',
+      'Fark ve sonuç: ne değişti? Mümkünse bir sayı ver (süre, yüzde, kişi sayısı).',
+      'Öğrendiğin: bir dahakine neyi farklı yapardın?'
+    ], true);
+    d.append(el('div', 'muted', 'Okul, kulüp, staj, part-time ya da gönüllü çalışma örneklerinin hepsi geçerli.'));
+    sec('Mülakattan önce', [
+      'Kurumu, pozisyonu ve sektörü araştır; neden orada olmak istediğini iki üç cümleyle söyleyebil.',
+      '"Kendini tanıt" cevabını bir iki dakikalık düzenli bir özet olarak hazırla.',
+      'Takım çalışması, zorluk ya da hata, başarı ve önceliklendirme için üç dört örnek hazırla ve sesli prova et.',
+      'Sormak için iki üç soru hazırla (ör. ekipte bir gün nasıl geçiyor, ilk aylarda başarı nasıl ölçülüyor).'
+    ]);
+    sec('Mülakat sırasında', [
+      'Sorulan soruya doğrudan cevap ver; emin değilsen soruyu netleştirmeyi iste.',
+      'Cevaplarını bir iki dakikada tut; "şey", "yani" gibi dolgu kelimeleri azalt, "galiba" yerine net cümle kur.',
+      'Ekip işlerinde kendi katkını anlat.',
+      'Bilmediğin bir konuda uydurma; nasıl öğreneceğini söyle.'
+    ]);
+    sec('Mülakattan sonra', [
+      'Bir gün içinde kısa bir teşekkür e-postası gönder.',
+      'Neyin iyi gittiğini, neyin zorladığını not al; bir sonraki provada o soruya odaklan.'
+    ]);
+    return d;
+  }
+
+  // ---------- Cevap bazlı rapor ----------
+  async function fetchReport(){
+    const res = await fetch('/api/report', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-code': accessCode },
+      body: JSON.stringify({ messages })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.report) throw new Error((data.error || 'Rapor alınamadı') + (data.detail ? ' – ' + data.detail : ''));
+    return data.report;
+  }
+  const lvlClass = l => l === 'Güçlü' ? 'g' : l === 'Gelişiyor' ? 'd' : l === 'Geliştirilmeli' ? 'r' : 'n';
+  function labeled(parent, label, text){
+    if (!text) return;
+    const f = el('div', 'fb');
+    f.append(el('span', 'lab', label), document.createTextNode(text));
+    parent.appendChild(f);
+  }
+  function renderReport(r){
+    const box = el('div', 'panel');
+    box.append(el('h3', '', 'Yetkinlikler'));
+    (r.competencies || []).forEach(c => {
+      const row = el('div', 'comp');
+      const head = el('div', '');
+      head.append(el('b', '', c.name || ''), el('span', 'lvl ' + lvlClass(c.level), c.level || 'Yeterli veri yok'));
+      row.append(head, el('div', 'muted', c.reason || ''));
+      box.appendChild(row);
+    });
+    box.append(el('h3', 'sec', 'Cevap cevap'));
+    (r.answers || []).forEach((a, i) => {
+      const d = document.createElement('details');
+      d.append(el('summary', '', 'Soru ' + (i + 1) + ' · ' + (a.question || '')));
+      if (a.excerpt) d.append(el('div', 'muted', '“' + a.excerpt + '”'));
+      const body = el('div', 'fb');
+      labeled(body, 'İyi yaptığın', a.good);
+      labeled(body, 'Farklı yapabilirdin', a.improve);
+      labeled(body, 'İdeal cevabın yapısı', a.ideal);
+      if (a.stronger){
+        const s = el('div', 'stronger', a.stronger);
+        body.append(el('span', 'lab', 'Daha güçlü bir ifade'), s);
+      }
+      d.appendChild(body);
+      box.appendChild(d);
+    });
+    const two = el('div', 'grid');
+    two.style.marginTop = '12px';
+    const left = el('div', 'panel'); left.style.margin = '0';
+    left.append(el('h3', '', 'Güçlü yanlar'));
+    const ls = el('ul', 'clean'); (r.strengths || []).forEach(s => ls.append(el('li', '', s))); left.append(ls);
+    const right = el('div', 'panel'); right.style.margin = '0';
+    right.append(el('h3', '', 'Üzerinde çalış'));
+    const rs = el('ul', 'clean'); (r.improvements || []).forEach(s => rs.append(el('li', '', s))); right.append(rs);
+    two.append(left, right);
+    box.append(two);
+    if ((r.nextSteps || []).length){
+      box.append(el('h3', 'sec', 'Bir sonraki provada'));
+      const ns = el('ol', 'clean'); r.nextSteps.forEach(x => ns.append(el('li', '', x))); box.append(ns);
+    }
+    box.append(guideBlock());
+    const save = el('button', 'btn ghost', 'Raporu PDF olarak kaydet');
+    save.style.marginTop = '14px';
+    save.onclick = () => { document.querySelectorAll('#log details').forEach(d => d.open = true); window.print(); };
+    box.append(save);
+    $('log').appendChild(box); $('log').scrollTop = $('log').scrollHeight;
+  }
+
+  // ---------- Başlangıç ----------
+  function showStart(err){
+    $('chat').style.display = 'none'; $('start').style.display = '';
+    $('startErr').textContent = err || '';
+    clearInterval(timerId); $('timer').textContent = '00:00';
+    messages = []; $('log').innerHTML = '';
+  }
+  function tick(){
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $('timer').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  }
+  $('startBtn').onclick = async () => {
+    accessCode = $('code').value.trim(); store.set('mp_code', accessCode);
+    $('start').style.display = 'none'; $('chat').style.display = 'flex';
+    startedAt = Date.now(); tick(); timerId = setInterval(tick, 1000);
+    // Tarayıcılar sesi ancak bir tıklamadan sonra çalar; bu tıklama sesi "açar".
+    unlockAudio();
+    await loadVoiceConfig();
+    // Oturum planı: senaryo + havuzdan rastgele yetkinlik + yerleşim (ilk üç sorudan biri). Sunucu bunu doğrular.
+    const scenario = SCENARIO_POOLS[$('scenario').value] ? $('scenario').value : 'genel';
+    const pool = SCENARIO_POOLS[scenario];
+    const plan = {
+      scenario,
+      competency: pool[Math.floor(Math.random() * pool.length)],
+      slot: Math.floor(Math.random() * 3),
+      seed: 1 + Math.floor(Math.random() * 1e9)   // soru havuzundan bu oturumun soruları (sunucuda seçilir)
+    };
+    await turn('[Mülakat başladı] ' + JSON.stringify(plan), true);
+  };
+})();
+</script>
+</body>
+</html>
