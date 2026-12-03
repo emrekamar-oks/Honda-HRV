@@ -242,7 +242,7 @@ module.exports = async function handler(req, res) {
     const reqBody = {
       model: process.env.MODEL || 'claude-sonnet-5-5',
       max_tokens: 8000,
-      thinking: { type: 'disabled' },
+      ...(process.env.THINKING_FIELD ? { thinking: { type: 'disabled' } } : {}), // bu modeller alanı reddediyor; yalnızca THINKING_FIELD tanımlıysa gönderilir
       system: [
         { type: 'text', text: REPORT_PROMPT, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: reportContext(plan, meta) }

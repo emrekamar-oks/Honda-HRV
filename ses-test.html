@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ses Testi – SimulAI Honda Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#081828; --card:#0E2238; --text:#F8F8F8; --muted:#B8B8B8; --line:#24406A; --accent:#1878A8; --neon:#3CA8CC; --orange:#FC8400; --ok:#3CC28A; --bad:#E5484D; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',Arial,sans-serif;line-height:1.45}
+  header{padding:14px 20px;border-bottom:2px solid var(--orange);display:flex;align-items:center;gap:12px}
+  header h1{margin:0;font-size:20px;color:var(--neon)}
+  header .sub{font-size:13px;color:#B9C7D8}
+  main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+  .top{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+  .avbox{background:radial-gradient(120% 80% at 50% 30%,#163A5C 0%,#0E2238 70%);border:1px solid var(--line);border-radius:20px;padding:10px 10px 12px}
+  #avatar{width:100%;height:400px}
+  .expr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+  .expr button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+  .expr button.on{border-color:var(--neon);color:var(--neon)}
+  .avname{text-align:center;margin-top:6px;font-weight:700}
+  .avstate{text-align:center;font-size:13px;color:var(--muted);min-height:18px}
+  label{font-size:13px;color:var(--muted);display:block;margin:10px 0 5px}
+  select,input[type=text],input[type=password],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:var(--card);color:var(--text)}
+  textarea{min-height:110px;resize:vertical}
+  .check{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--text)}
+  .check input{width:18px;height:18px}
+  .preview{font-size:13px;color:var(--muted);margin-top:6px;min-height:18px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h2{margin:0 0 2px;font-size:18px}
+  .card .tag{font-size:12px;color:var(--muted)}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px}
+  .btn.ghost{background:transparent;border:1px solid var(--line);font-weight:500}
+  .btn:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .status{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px;white-space:pre-wrap}
+  .status.err{color:var(--orange)}
+  .note{font-size:13px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+  .note b{color:var(--text)}
+  @media (max-width:720px){ .top{grid-template-columns:1fr} #avatar{height:320px} }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Ses ve avatar testi</h1><div class="sub">Aynı cümleyi farklı seslerle dinleyip müşteri seslerini seç (kadın ve erkek ayrı)</div></div>
+</header>
+<main>
+  <div class="top">
+    <div class="avbox">
+      <div id="avatar"></div>
+      <div class="avname">Müşteri</div>
+      <div class="avstate" id="avstate">Hazır</div>
+      <div style="text-align:center;margin-top:8px"><button class="btn ghost" id="listenBtn" style="margin-top:0;font-size:13px;padding:7px 12px">Dinleme hareketini göster</button></div>
+    </div>
+    <div>
+      <label for="code">Erişim kodu</label>
+      <input id="code" type="password" autocomplete="off" placeholder="Uygulamadaki erişim kodu">
+      <label for="preset">Örnek cümle</label>
+      <select id="preset"></select>
+      <label for="text">Seslendirilecek metin</label>
+      <textarea id="text"></textarea>
+      <label class="check"><input type="checkbox" id="lex"> Telaffuz sözlüğünü uygula (part time → "part taym" gibi)</label>
+      <div class="preview" id="preview"></div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <section class="card" id="c-eleven">
+      <h2>ElevenLabs</h2><div class="tag">Bulut · çok dilli model</div>
+      <label for="e-model">Model</label>
+      <select id="e-model">
+        <option value="eleven_multilingual_v2">Multilingual v2 (dengeli, kaliteli)</option>
+        <option value="eleven_v3">v3 (en ifadeli)</option>
+        <option value="eleven_flash_v2_5">Flash v2.5 (en hızlı, daha ucuz)</option>
+        <option value="eleven_turbo_v2_5">Turbo v2.5</option>
+        <option value="__custom">Başka model kimliği…</option>
+      </select>
+      <input id="e-model-custom" type="text" placeholder="model_id" style="display:none;margin-top:8px">
+      <label for="e-voice">Ses</label>
+      <select id="e-voice"><option value="">Önce "Sesleri yükle"ye bas</option></select>
+      <div class="row">
+        <button class="btn ghost" id="e-load">Sesleri yükle</button>
+        <button class="btn" id="e-play">Seslendir</button>
+      </div>
+      <div class="status" id="e-status"></div>
+    </section>
+
+    <section class="card" id="c-google">
+      <h2>Google</h2><div class="tag">Bulut · Chirp 3 HD / Neural2 / WaveNet</div>
+      <label for="g-voice">Ses</label>
+      <select id="g-voice"><option value="">Önce "Sesleri yükle"ye bas</option></select>
+      <div class="row">
+        <button class="btn ghost" id="g-load">Sesleri yükle</button>
+        <button class="btn" id="g-play">Seslendir</button>
+      </div>
+      <div class="status" id="g-status"></div>
+    </section>
+
+    <section class="card" id="c-browser">
+      <h2>Tarayıcı sesi</h2><div class="tag">Şu anki durum · cihaza göre değişir</div>
+      <label for="b-voice">Ses (bu cihazdaki Türkçe sesler)</label>
+      <select id="b-voice"></select>
+      <div class="row"><button class="btn" id="b-play">Seslendir</button></div>
+      <div class="status" id="b-status"></div>
+    </section>
+  </div>
+
+  <div class="note">
+    <b>Nasıl karşılaştırılır:</b> Aynı cümleyi her kartta dinle. Özellikle İngilizce kelimelere (part time, LinkedIn, deadline, feedback), soru cümlelerinin tonlamasına ve uzun geri bildirimdeki akıcılığa dikkat et. "İlk ses" süresi, adayın Deniz'i ne kadar bekleyeceğini gösterir.
+    Maliyet tahmini liste fiyatlarına göredir (ElevenLabs 1.000 karakter: Multilingual v2 / v3 ≈ 0,08 $, Flash / Turbo ≈ 0,04 $; Google 1M karakter: Chirp 3 HD 30 $, Neural2 16 $, WaveNet 4 $). Sağlayıcıların fiyatları değişebilir.
+    <br><br><b>Seçtikten sonra:</b> Vercel'de TTS_PROVIDER ve TTS_VOICE (ElevenLabs için ayrıca TTS_MODEL) değerlerini gir; uygulama bu sesi kullanmaya başlar. Seçilen ses kimliği aşağıda, her seslendirmeden sonra yazar.
+  </div>
+</main>
+
+<script src="avatar.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+  const avatar = DenizAvatar.mount($('avatar'), { base: 'hafif_gulumseme' });
+  let demoListen = false;
+  $('listenBtn').onclick = () => { demoListen = !demoListen; avatar.setListening(demoListen); $('listenBtn').textContent = demoListen ? 'Dinlemeyi durdur' : 'Dinleme hareketini göster'; $('avstate').textContent = demoListen ? 'Dinliyor…' : 'Hazır'; };
+
+  const audio = new Audio();
+  let busy = false;
+
+  const PRESETS = [
+    ['Açılış', 'Merhaba, ben Deniz. Bugün seninle kısa bir deneme mülakatı yapacağız. Hazırsan başlayalım: kendini biraz anlatır mısın?'],
+    ['İngilizce kelimeler', "Part time çalıştığın işte en çok neyi öğrendin? LinkedIn profilinde de bundan bahsediyor musun?"],
+    ['Staj sorusu', "Staj sırasında bir deadline'ı kaçırmak üzereyken ne yaptın? Ekip arkadaşlarından nasıl feedback aldın?"],
+    ['Analitik soru', "Bir case study düşünelim: online satışlar bu çeyrekte yüzde yirmi düştü. Excel'de ilk hangi verilere bakardın?"],
+    ['Mümessil senaryosu', 'Diyelim ki hekim sana sadece iki dakika ayırdı ve rakip ürünü kullandığını söyledi. İlk cümlen ne olurdu?'],
+    ['Uzun geri bildirim', "Teşekkürler, bugünkü mülakat burada bitiyor. Part time işini anlatırken sorumluluğunu net söylemen çok iyiydi. Staj örneğinde ise sonucu rakamla vermedin; örneğin süreyi ya da hatayı yüzde kaç azalttığınızı söyleseydin cevabın çok daha güçlü olurdu. Bir sonraki mülakatta her örnekte durum, görev, eylem ve sonucu sırayla anlatmayı dene. LinkedIn profilini de bu örneklerle güncellemeni öneririm. Başarılar!"]
+  ];
+  PRESETS.forEach(([n], i) => { const o = document.createElement('option'); o.value = i; o.textContent = n; $('preset').appendChild(o); });
+  $('preset').onchange = () => { $('text').value = PRESETS[$('preset').value][1]; updatePreview(); };
+  $('text').value = PRESETS[1][1]; $('preset').value = 1;
+
+  $('code').value = store.get('mp_code') || '';
+  $('code').onchange = () => store.set('mp_code', $('code').value.trim());
+  const headers = () => ({ 'content-type': 'application/json', 'x-access-code': $('code').value.trim() });
+
+  // ---------- Sözlük önizleme ----------
+  let pvTimer = 0;
+  function updatePreview(){
+    clearTimeout(pvTimer);
+    if (!$('lex').checked) { $('preview').textContent = ''; return; }
+    pvTimer = setTimeout(async () => {
+      try {
+        const r = await fetch('/api/tts', { method: 'POST', headers: headers(), body: JSON.stringify({ action: 'preview', provider: 'google', lexicon: true, text: $('text').value }) });
+        const d = await r.json();
+        $('preview').textContent = r.ok ? 'Seslendirilecek hâli: ' + d.text : (d.error || '');
+      } catch { $('preview').textContent = ''; }
+    }, 300);
+  }
+  $('lex').onchange = updatePreview; $('text').oninput = updatePreview;
+
+  // ---------- Bulut sesleri ----------
+  function setStatus(id, msg, err){ const s = $(id); s.textContent = msg; s.classList.toggle('err', !!err); }
+  async function loadVoices(provider, selectId, statusId){
+    setStatus(statusId, 'Sesler yükleniyor…');
+    try {
+      const r = await fetch('/api/tts?action=voices&provider=' + provider, { headers: headers() });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      const sel = $(selectId); sel.innerHTML = '';
+      d.voices.forEach(v => { const o = document.createElement('option'); o.value = v.id; o.textContent = v.name + (v.info ? '  —  ' + v.info : ''); sel.appendChild(o); });
+      const saved = store.get('vt_' + provider); if (saved && d.voices.some(v => v.id === saved)) sel.value = saved;
+      setStatus(statusId, d.voices.length + ' ses bulundu.');
+    } catch (e) { setStatus(statusId, 'Sesler alınamadı: ' + e.message, true); }
+  }
+  $('e-load').onclick = () => loadVoices('elevenlabs', 'e-voice', 'e-status');
+  $('g-load').onclick = () => loadVoices('google', 'g-voice', 'g-status');
+  $('e-model').onchange = () => { $('e-model-custom').style.display = $('e-model').value === '__custom' ? '' : 'none'; };
+  const elevenModel = () => $('e-model').value === '__custom' ? $('e-model-custom').value.trim() : $('e-model').value;
+
+  function estCost(provider, voiceOrModel, chars){
+    if (provider === 'elevenlabs') return chars / 1000 * (/(flash|turbo)/.test(voiceOrModel) ? 0.04 : 0.08);
+    const tier = /Chirp3-HD|Chirp-HD/i.test(voiceOrModel) ? 30 : /Neural2/i.test(voiceOrModel) ? 16 : 4;
+    return chars / 1e6 * tier;
+  }
+
+  function stopAll(){
+    audio.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel();
+    avatar.stop(); $('avstate').textContent = 'Hazır';
+  }
+
+  async function cloudPlay(provider){
+    const text = $('text').value.trim();
+    const statusId = provider === 'elevenlabs' ? 'e-status' : 'g-status';
+    const voice = $(provider === 'elevenlabs' ? 'e-voice' : 'g-voice').value;
+    const model = provider === 'elevenlabs' ? elevenModel() : '';
+    if (!text) return setStatus(statusId, 'Metin boş.', true);
+    if (provider === 'elevenlabs' && !voice) return setStatus(statusId, 'Önce bir ses seç.', true);
+    stopAll(); busy = true;
+    store.set('vt_' + provider, voice);
+    avatar.setWaiting(true); $('avstate').textContent = 'Ses hazırlanıyor…';
+    setStatus(statusId, 'Hazırlanıyor…');
+    const t0 = performance.now();
+    try {
+      const r = await fetch('/api/tts', { method: 'POST', headers: headers(), body: JSON.stringify({ provider, voice, model, text, lexicon: $('lex').checked }) });
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || ('HTTP ' + r.status)); }
+      const chars = Number(r.headers.get('x-tts-chars')) || text.length;
+      const blob = await r.blob();
+      let env = null; DenizAvatar.envelope(blob).then(e => { env = e; }).catch(() => {});
+      audio.src = URL.createObjectURL(blob);
+      await audio.play();
+      const first = (performance.now() - t0) / 1000;
+      avatar.follow(audio, () => env); $('avstate').textContent = 'Konuşuyor…';
+      const cost = estCost(provider, provider === 'elevenlabs' ? model : voice, chars);
+      setStatus(statusId, 'İlk ses: ' + first.toFixed(1) + ' sn · ' + chars + ' karakter · ≈ ' + cost.toFixed(4) + ' $\n' +
+        (provider === 'elevenlabs' ? 'TTS_VOICE=' + voice + '\nTTS_MODEL=' + model : 'TTS_VOICE=' + voice));
+      audio.onended = () => { avatar.stop(); $('avstate').textContent = 'Hazır'; };
+    } catch (e) {
+      avatar.stop(); $('avstate').textContent = 'Hazır';
+      setStatus(statusId, 'Seslendirilemedi: ' + e.message, true);
+    } finally { busy = false; }
+  }
+  $('e-play').onclick = () => cloudPlay('elevenlabs');
+  $('g-play').onclick = () => cloudPlay('google');
+
+  // ---------- Tarayıcı sesi ----------
+  function fillBrowserVoices(){
+    if (!('speechSynthesis' in window)) { $('b-status').textContent = 'Bu tarayıcıda seslendirme yok.'; return; }
+    const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang));
+    const sel = $('b-voice'); const keep = sel.value; sel.innerHTML = '';
+    vs.forEach(v => { const o = document.createElement('option'); o.value = v.name; o.textContent = v.name + (v.localService ? ' (yerel)' : ' (çevrimiçi)'); sel.appendChild(o); });
+    if (keep) sel.value = keep;
+    $('b-status').textContent = vs.length ? vs.length + ' Türkçe ses var.' : 'Bu cihazda Türkçe ses bulunamadı.';
+  }
+  if ('speechSynthesis' in window) { fillBrowserVoices(); speechSynthesis.onvoiceschanged = fillBrowserVoices; }
+  $('b-play').onclick = () => {
+    if (!('speechSynthesis' in window)) return;
+    stopAll();
+    const u = new SpeechSynthesisUtterance($('text').value);
+    u.lang = 'tr-TR';
+    const v = speechSynthesis.getVoices().find(x => x.name === $('b-voice').value); if (v) u.voice = v;
+    const t0 = performance.now();
+    u.onstart = () => { avatar.setFlap(true); $('avstate').textContent = 'Konuşuyor…'; $('b-status').textContent = 'İlk ses: ' + ((performance.now() - t0) / 1000).toFixed(1) + ' sn · ücretsiz'; };
+    u.onend = u.onerror = () => { avatar.stop(); $('avstate').textContent = 'Hazır'; };
+    speechSynthesis.speak(u);
+  };
+})();
+</script>
+</body>
+</html>

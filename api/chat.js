@@ -374,7 +374,7 @@ module.exports = async function handler(req, res) {
       model: process.env.MODEL_TURN || process.env.MODEL || 'claude-sonnet-5-5',
       max_tokens: 600,
       // Düşünme kapalı: aksi halde kısa token sınırı yanıt metnine yer bırakmadan tükenebiliyor
-      thinking: { type: 'disabled' },
+      ...(process.env.THINKING_FIELD ? { thinking: { type: 'disabled' } } : {}), // bu modeller alanı reddediyor; yalnızca THINKING_FIELD tanımlıysa gönderilir
       // Prompt önbelleği: sabit kısım ve oturum planı önbelleğe alınır; her turun durum notu en sonda ayrıdır
       system: [
         { type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },

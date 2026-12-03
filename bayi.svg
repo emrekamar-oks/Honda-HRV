@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3441"/><stop offset="1" stop-color="#1a2029"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c7390" stop-opacity=".55"/><stop offset="1" stop-color="#2d3b4d" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a313b"/><stop offset="1" stop-color="#10141a"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset="1" stop-color="#9aa4b1"/></linearGradient>
+    <linearGradient id="body2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8794"/><stop offset="1" stop-color="#3b4450"/></linearGradient>
+    <radialGradient id="spot" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#wall)"/>
+  <!-- tavan ve ışık şeritleri -->
+  <rect width="1600" height="90" fill="#171c23"/>
+  <g fill="#eef3f8" opacity=".9"><rect x="120" y="40" width="360" height="8" rx="4"/><rect x="620" y="40" width="360" height="8" rx="4"/><rect x="1120" y="40" width="360" height="8" rx="4"/></g>
+  <!-- cam cephe -->
+  <rect x="60" y="130" width="1480" height="470" fill="url(#glass)"/>
+  <g stroke="#10151b" stroke-width="10"><line x1="60" y1="130" x2="1540" y2="130"/><line x1="60" y1="600" x2="1540" y2="600"/>
+    <line x1="60" y1="130" x2="60" y2="600"/><line x1="430" y1="130" x2="430" y2="600"/><line x1="800" y1="130" x2="800" y2="600"/><line x1="1170" y1="130" x2="1170" y2="600"/><line x1="1540" y1="130" x2="1540" y2="600"/></g>
+  <!-- dışarıda gün ışığı ve ağaç silüetleri -->
+  <g opacity=".35" fill="#8aa0b8"><rect x="70" y="440" width="1460" height="150"/></g>
+  <g opacity=".5" fill="#34495e"><circle cx="210" cy="455" r="48"/><rect x="204" y="480" width="12" height="110"/><circle cx="980" cy="440" r="60"/><rect x="974" y="470" width="12" height="120"/><circle cx="1390" cy="455" r="44"/><rect x="1384" y="480" width="12" height="110"/></g>
+  <!-- renkli şerit (genel, marka değil) -->
+  <rect x="0" y="600" width="1600" height="10" fill="#cc0000"/>
+  <!-- zemin -->
+  <rect x="0" y="610" width="1600" height="290" fill="url(#floor)"/>
+  <g stroke="#3a4350" stroke-width="2" opacity=".5"><line x1="0" y1="700" x2="1600" y2="700"/><line x1="0" y1="800" x2="1600" y2="800"/>
+    <line x1="800" y1="610" x2="220" y2="900"/><line x1="800" y1="610" x2="1380" y2="900"/><line x1="800" y1="610" x2="800" y2="900"/><line x1="800" y1="610" x2="-100" y2="900"/><line x1="800" y1="610" x2="1700" y2="900"/></g>
+  <ellipse cx="480" cy="720" rx="360" ry="60" fill="url(#spot)"/><ellipse cx="1150" cy="730" rx="360" ry="60" fill="url(#spot)"/>
+  <!-- araç 1: SUV silueti (genel, markasız) -->
+  <g transform="translate(250 520)">
+    <ellipse cx="230" cy="190" rx="250" ry="22" fill="#000" opacity=".35"/>
+    <path d="M10 150 L18 110 Q30 90 70 84 L130 42 Q150 28 190 28 L300 28 Q335 30 355 56 L400 84 Q440 92 450 118 L455 150 Q455 168 438 168 L412 168 A42 42 0 0 0 328 168 L152 168 A42 42 0 0 0 68 168 L28 168 Q10 168 10 150 Z" fill="url(#body)"/>
+    <path d="M150 52 L200 36 L296 36 Q322 38 338 58 L368 84 L130 84 Z" fill="#1d2a3a" opacity=".85"/>
+    <line x1="232" y1="38" x2="232" y2="84" stroke="#9aa4b1" stroke-width="5"/>
+    <circle cx="110" cy="168" r="40" fill="#0d1117"/><circle cx="110" cy="168" r="20" fill="#aab3bf"/>
+    <circle cx="370" cy="168" r="40" fill="#0d1117"/><circle cx="370" cy="168" r="20" fill="#aab3bf"/>
+    <rect x="428" y="112" width="22" height="9" rx="4" fill="#fff6c9"/>
+  </g>
+  <!-- araç 2: hatchback silueti (genel, markasız) -->
+  <g transform="translate(960 540) scale(.9)">
+    <ellipse cx="220" cy="180" rx="240" ry="20" fill="#000" opacity=".35"/>
+    <path d="M10 140 L20 108 Q36 88 78 82 L140 44 Q170 30 215 30 L300 30 Q335 34 350 58 L395 82 Q430 90 438 112 L440 140 Q440 160 422 160 L398 160 A40 40 0 0 0 318 160 L150 160 A40 40 0 0 0 70 160 L30 160 Q10 160 10 140 Z" fill="url(#body2)"/>
+    <path d="M155 52 L215 38 L296 38 Q320 40 334 58 L360 82 L135 82 Z" fill="#0f1620" opacity=".9"/>
+    <circle cx="110" cy="160" r="38" fill="#0d1117"/><circle cx="110" cy="160" r="18" fill="#8d97a4"/>
+    <circle cx="358" cy="160" r="38" fill="#0d1117"/><circle cx="358" cy="160" r="18" fill="#8d97a4"/>
+    <rect x="414" y="106" width="20" height="8" rx="4" fill="#fff6c9"/>
+  </g>
+  <!-- danışma masası -->
+  <g transform="translate(40 640)"><rect width="260" height="110" rx="6" fill="#222a34"/><rect width="260" height="16" fill="#3a4452"/><rect x="20" y="40" width="220" height="6" fill="#cc0000" opacity=".7"/></g>
+</svg>
